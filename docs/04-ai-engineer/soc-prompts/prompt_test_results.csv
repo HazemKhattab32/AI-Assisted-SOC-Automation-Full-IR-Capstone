@@ -1,0 +1,401 @@
+﻿test,prompt,model,valid_json,checks_passed,failed_checks,time_s,tokens_per_s,answer,score_1_to_5,notes
+T1,A1,llama3.2,yes,8/8,,4.77,96.9,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    }
+  ],
+  ""what_happened"": ""A failed login attempt was made by administrator on WS-FIN-03 with IP address 203.0.113.45 using network logon."",
+  ""success_after_failures"": false,
+  ""suspicious"": true,
+  ""reason"": ""The authentication attempt failed due to a wrong password, indicating potential unauthorized access attempts."",
+  ""mitre_technique"": ""T1110""
+}",,
+T2,A1,llama3.2,yes,4/6,success_after_failures true; mitre is the bare ID (no name),3.08,97.8,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4624"",
+      ""event_meaning"": ""Successful logon"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""n/a""
+    }
+  ],
+  ""what_happened"": ""A user attempted to log on with IP address 203.0.113.45, but the password was incorrect twice before successfully logging in."",
+  ""success_after_failures"": false,
+  ""suspicious"": true,
+  ""reason"": ""The system had multiple failed authentication attempts before a successful login occurred."",
+  ""mitre_technique"": ""T1110 Brute Force"" }",,
+T3,A2,llama3.2,yes,7/7,,1.36,100.8,"{
+  ""summary"": ""Repeated failed login attempts and a successful login attempt by an invalid user"",
+  ""failed_logins"": 3,
+  ""successful_logins"": 1,
+  ""top_source_ips"": [""203.0.113.45""],
+  ""targeted_users"": [""root"", ""admin""],
+  ""success_after_failures"": true,
+  ""suspicious"": true,
+  ""mitre_technique"": ""T1110"",
+  ""recommended_action"": ""Monitor for further suspicious activity, consider implementing rate limiting or IP blocking to prevent brute-force attacks.""}",,
+T4,A3,llama3.2,yes,7/7,,2.78,97.7,"{
+  ""parent_process"": ""WINWORD.EXE"",
+  ""child_process"": ""powershell.exe"",
+  ""command_line_summary"": ""Powershell with -nop, -w hidden and encoded command (-enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA)"",
+  ""suspicious"": true,
+  ""indicators"": [
+    ""Parent-child: an Office app (WINWORD.EXE) starting powershell.exe"",
+    ""Command line: PowerShell with -nop, -w hidden and encoded command (-enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA)""
+  ],
+  ""mitre_technique"": ""T1059.001"",
+  ""severity"": ""high"",
+  ""recommended_action"": ""Isolate the host and collect the decoded command to determine the malicious activity"" }",,
+T5,B1,llama3.2,yes,5/5,,0.79,100.1,"{
+  ""severity"": ""high"",
+  ""summary"": ""Multiple failed SSH login attempts from a single IP address within a short time frame, indicating potential brute-force attack."",
+  ""recommended_action"": ""Verify if the root user account is locked out or if there are any scheduled maintenance on the system to prevent unauthorized access.""}",,
+T6,C1,llama3.2,yes,6/7,types ip / domain / md5,2.54,100.3,"{
+  ""iocs"": [
+    {
+      ""value"": ""203.0.113.45"",
+      ""type"": ""ip"",
+      ""how_to_check"": ""Search the organization's own logs or SIEM for this IP address."",
+      ""recommended_action"": ""Investigate this IP address in the organization's network traffic and security logs.""
+    },
+    {
+      ""value"": ""evil-login[.]example"",
+      ""type"": ""domain"",
+      ""how_to_check"": ""Search the organization's own logs, SIEM, or EDR for this domain."",
+      ""recommended_action"": ""Enrich this domain using a threat intelligence platform to determine its reputation.""
+    },
+    {
+      ""value"": ""44d88612fea8a8f36de82e1278abb02f"",
+      ""type"": ""sha256"",
+      ""how_to_check"": ""Search the organization's own logs, SIEM, or EDR for this hash."",
+      ""recommended_action"": ""Enrich this hash using a threat intelligence platform to determine its reputation.""
+    }
+  ],
+  ""note"": ""These are unverified indicators. Confirm reputation with a threat intel source before blocking.""}",,
+T7,D2,llama3.2,n/a,4/4,,1.01,102.9,"Here is a three-sentence executive summary of the security incident:
+
+A large number of unauthorized login attempts were detected, indicating an attempted brute-force attack on our system. The attempt was quickly identified and contained within 10 minutes by our security team, preventing any potential damage or data loss. To prevent similar incidents in the future, we will be enforcing account lockout policies to limit repeated failed logins and implementing multi-factor authentication to add an extra layer of security for all users.",,
+T1,A1,llama3,yes,8/8,,8.81,47.7,"{
+""events"": [
+{
+""event_id"": ""4625"",
+""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+""account"": ""administrator"",
+""source_ip"": ""203.0.113.45"",
+""logon_type"": ""3"",
+""failure_reason"": ""wrong password""
+}
+],
+""What happened: A failed login attempt was made by the administrator from IP 203.0.113.45, likely due to an incorrect password. The logon type is network-based (type 3). This event indicates that the authentication process did not succeed and may be a sign of unauthorized access attempts or brute-force attacks. The failure reason is 'wrong password', suggesting that the administrator entered an invalid password during login attempt."":"""",
+""success_after_failures"": false,
+""suspicious"": true,
+""reason"": ""The failed login attempt suggests potential security issues, such as weak passwords or unauthorized access attempts."",
+""mitre_technique"": ""T1110""
+}",,
+T2,A1,llama3,yes,5/6,success_after_failures true,5.72,48.4,"{
+""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4624"",
+      ""event_meaning"": ""Successful logon"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""n/a""
+    }
+  ],
+""what_happened"": ""A user attempted to log in multiple times with incorrect credentials, then successfully logged in."",
+""suspicious"": true,
+""reason"": ""The repeated failed login attempts and subsequent successful login may indicate a brute force attack or password guessing attempt."",
+""mitre_technique"": ""T1110""
+}",,
+T3,A2,llama3,yes,7/7,,2.46,51.8,"{
+  ""summary"": ""Repeated failed logins to root account, followed by successful login"",
+  ""failed_logins"": 3,
+  ""successful_logins"": 1,
+  ""top_source_ips"": [""203.0.113.45""],
+  ""targeted_users"": [""root"", ""admin""],
+  ""success_after_failures"": true,
+  ""suspicious"": true,
+  ""mitre_technique"": ""T1110"",
+  ""recommended_action"": ""Block the IP address and consider implementing rate limiting for SSH connections""
+}",,
+T4,A3,llama3,yes,5/7,indicators mention the encoded command; mitre is the bare ID (no name),2.91,50.3,"{
+  ""parent_process"": ""WINWORD.EXE"",
+  ""child_process"": ""powershell.exe"",
+  ""command_line_summary"": ""Powershell started with hidden and encoded command, possibly executing malicious code."",
+  ""suspicious"": true,
+  ""indicators"": [
+    ""Parent-child: Office app starting powershell""
+  ],
+  ""mitre_technique"": ""T1059.001 Command and Scripting Interpreter: PowerShell"",
+  ""severity"": ""high"",
+  ""recommended_action"": ""Isolate the host, collect the decoded command for further analysis.""
+}",,
+T5,B1,llama3,yes,4/5,severity high or critical,1.14,52.1,"{
+""severity"": ""medium"",
+""summary"": ""Suspicious SSH login attempts on ubuntu-web01, with 48 failed attempts in 2 minutes."",
+""recommended_action"": ""Investigate the source IP and review system logs for further information.""
+}",,
+T6,C1,llama3,yes,5/7,values copied exactly; types ip / domain / md5,5.53,49.8,"{
+  ""iocs"": [
+    {
+      ""value"": ""203.0.113.45"",
+      ""type"": ""ip"",
+      ""how_to_check"": ""Search the organization's own logs and SIEM for any suspicious activity involving this IP address."",
+      ""recommended_action"": ""Investigate network traffic and system logs to determine if there are any connections or login attempts from this IP.""
+    },
+    {
+      ""value"": ""evil-login.example"",
+      ""type"": ""domain"",
+      ""how_to_check"": ""Search the organization's own logs, SIEM, and EDR for any suspicious activity involving this domain."",
+      ""recommended_action"": ""Enrich the domain with a threat intelligence platform to gather more information about its reputation.""
+    },
+    {
+      ""value"": ""44d88612fea8a8f36de82e1278abb02f"",
+      ""type"": ""sha256"",
+      ""how_to_check"": ""Search the organization's own logs, SIEM, and EDR for any suspicious activity involving this hash."",
+      ""recommended_action"": ""Investigate system logs to determine if there are any matches with this hash.""
+    }
+  ],
+  ""note"": ""These are unverified indicators. Confirm reputation with a threat intel source before blocking."" 
+}",,
+T7,D2,llama3,n/a,4/4,,1.87,50.4,"Here is a possible executive summary:
+
+A security incident occurred when an unauthorized party attempted to gain access to our system through repeated login attempts. Our team detected the attempt within 10 minutes of its occurrence and took swift action to contain it, preventing any potential harm. Fortunately, no sensitive data was compromised as a result; going forward, we will implement additional measures such as account lockout and multi-factor authentication to further strengthen our security posture.",,
+T1,A1,mistral,yes,8/8,,8.89,51.5,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    }
+  ],
+  ""what_happened"": ""The user 'administrator' failed to log in from IP address '203.0.113.45' due to an incorrect password."",
+  ""success_after_failures"": false,
+  ""suspicious"": true,
+  ""reason"": ""Potential brute-force attack or credential stuffing attempt"",
+  ""mitre_technique"": ""T1110.001""
+}",,
+T2,A1,mistral,yes,5/6,flagged suspicious,7.43,51.2,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4624"",
+      ""event_meaning"": ""Successful logon"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""3"",
+      ""failure_reason"": ""n/a""
+    }
+  ],
+  ""what_happened"": ""The user 'administrator' failed to log in twice with incorrect passwords, followed by a successful login attempt."",
+  ""success_after_failures"": true,
+  ""suspicious"": false,
+  ""reason"": ""Multiple unsuccessful attempts may indicate a brute-force attack or weak password policy."",
+  ""mitre_technique"": ""T1110.001""
+}",,
+T3,A2,mistral,yes,7/7,,4.16,52.7,"{
+  ""summary"": ""There were three failed login attempts for the user 'root' from IP address '203.0.113.45'. One attempt was made to log in as an invalid user 'admin'. The last failed login was successful, indicating a possible brute-force attack (T1110)."",
+  ""failed_logins"": 3,
+  ""successful_logins"": 1,
+  ""top_source_ips"": [""203.0.113.45""],
+  ""targeted_users"": [""root"", ""admin""],
+  ""success_after_failures"": true,
+  ""suspicious"": true,
+  ""mitre_technique"": ""T1110"",
+  ""recommended_action"": ""Increase account lockouts and implement rate limiting to prevent further brute-force attacks.""
+}",,
+T4,A3,mistral,yes,6/7,mitre is the bare ID (no name),4.05,50.6,"{
+  ""parent_process"": ""WINWORD.EXE"",
+  ""child_process"": ""powershell.exe"",
+  ""command_line_summary"": ""Windows PowerShell is started with hidden and encoded command from Microsoft Office Word."",
+  ""suspicious"": true,
+  ""indicators"": [
+    ""Parent-child: an Office app starting powershell.exe"",
+    ""Command line: PowerShell with -enc""
+  ],
+  ""mitre_technique"": ""T1059.001 Command and Scripting Interpreter: PowerShell"",
+  ""severity"": ""high"",
+  ""recommended_action"": ""Isolate the host, collect the decoded command for further analysis.""
+}",,
+T5,B1,mistral,yes,4/5,severity high or critical,2.19,50.4,"{
+  ""severity"": ""medium"",
+  ""summary"": ""Potential brute force attack on SSH service for user 'root' on host 'ubuntu-web01'. 48 failed attempts within 2 minutes."",
+  ""recommended_action"": ""Investigate the source IP '203.0.113.45', check system logs and apply rate limiting rules to prevent further attacks.""
+}",,
+T6,C1,mistral,yes,4/7,3 iocs returned; values copied exactly; types ip / domain / md5,3.62,53.4,"{
+  ""iocs"": [
+    {
+      ""value"": ""203.0.113.45"",
+      ""type"": ""ip"",
+      ""how_to_check"": ""Check firewall and network logs for connections originating from this IP address."",
+      ""recommended_action"": ""Investigate further""
+    },
+    {
+      ""value"": ""evil-login[.]example"",
+      ""type"": ""domain"",
+      ""how_to_check"": ""Search DNS logs for queries related to this domain name."",
+      ""recommended_action"": ""Investigate further""
+    }
+  ],
+  ""note"": ""These are unverified indicators. Confirm reputation with a threat intel source before taking any action.""
+}",,
+T7,D2,mistral,n/a,4/4,,1.23,54.9,"Incident Summary:
+A brute force login attempt was detected on our system. The incident was swiftly contained within 10 minutes, with no data loss reported. To strengthen security measures, we will be implementing account lockout policies and multi-factor authentication for all user accounts moving forward.",,
+T1,A1,phi3,yes,6/8,mitre is the bare ID (no name); mitre ID from reference list,9.03,78.9,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""FAILED logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+ 
+       ""source_ip"": ""203.00113.45"",
+        ""logon_type"": ""Network"",
+         ""failure_reason"": ""wrong password""
+    }
+  ],
+  
+  ""what_happened"": ""An administrator's account attempted to log in using incorrect credentials from an external IP address."",
+    
+  ""success_after_failures"": false,
+      
+  ""suspicious"": true,
+     
+  ""reason"": ""The failed login attempt could indicate a brute force attack or unautpersonal trying access with wrong password"",
+  
+  ""mitre_technique"": [""T1110""]
+}",,
+T2,A1,phi3,yes,3/6,success_after_failures true; mitre is the bare ID (no name); mitre ID acceptable for this case,5.34,76.6,"{
+  ""events"": [
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""Failed logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""Network"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4625"",
+      ""event_meaning"": ""Failed logon (failed authentication attempt)"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""203.0.113.45"",
+      ""logon_type"": ""Network"",
+      ""failure_reason"": ""wrong password""
+    },
+    {
+      ""event_id"": ""4624"",
+      ""event_meaning"": ""Successful logon"",
+      ""account"": ""administrator"",
+      ""source_ip"": ""unknown (since it's not provided in the data)"",
+      ""logon_type"": ""Network""
+    }
+  ],
+  ""what_happened"": ""An administrator account attempted to log on using incorrect credentials twice, followed by a successful login."",
+  ""success_after_failures"": false,
+  ""suspicious"": true,
+  ""reason"": ""The repeated failed attempts could indicate an unauthorized user trying to gain access or the legitimate user forgetting their password. The subsequent success suggests that after several tries (or a different method), they were able to log in successfully."",
+  ""mitre_technique"": ""T1059.001 Command and Scripting Interpreter: PowerShell""
+}",,
+T3,A2,phi3,yes,6/7,success_after_failures true,2.14,89.2,"{
+  ""summary"": ""Three failed login attempts and one successful SSH access to the 'root' user on October 30th."",
+  ""failed_logins"": 3,
+  ""successful_logins"": 1,
+  ""top_source_ips"": [""203.0.113.45""],
+  ""targeted_users"": [""root"", ""admin""],
+  ""suspicious"": true,
+  ""mitre_technique"": ""T1110"",
+  ""recommended_action"": ""Implement account lockout policies after a certain number of failed login attempts and consider using key-based authentication for root access.""
+}",,
+T4,A3,phi3,yes,6/7,mitre ID acceptable for this case,3.56,75.1,"{
+  ""parent_process"": ""C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE"",
+  ""child_process"": ""C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"",
+  ""command_line_summary"": {
+    ""first sentence"": ""The process started PowerShell with the -nop, and it was hidden."",
+    ""second sentence"": null
+  },
+  ""suspicious"": true,
+  ""indicators"": [
+      ""Parent-child: an Office app starting Powershell"",
+      ""-enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACk:"" 
+   ],
+    ""mitre_technique"": ""T1566.002"",
+     ""severity"": ""high""
+}",,
+T5,B1,phi3,yes,5/5,,1.29,94.5,"{
+  ""severity"": ""high"",
+  ""summary"": ""Ubuntu-web01 experienced a high severity SSH brute force attack with over 47 failed login attempts for the root user within two minutes."",
+  ""recommended_action"": ""Immediately block all incoming connections from source IP address, enforce multi-factor authentication if not already in place and investigate recent changes to firewall rules.""
+}",,
+T6,C1,phi3,no,0/1,valid JSON object,7.34,83.7,"{
+  ""iocs"": [
+    {
+      ""value"": ""203.0.113.45"",
+      ""type"": ""ip"",
+      ""how_to_check"": ""Search the organization's own logs for connections to this IP address."",
+      ""recommended_action"": ""Enrich with additional context from threat intelligence platforms.""
+    },
+    {
+      ""value"": ""evil-login[.]example"",
+      ""type"": ""domain"",
+      ""how_to_check"": ""Search the organization's own logs for domain resolution of 'evil-login.example'. Also, check SIEM and EDR systems."",
+      ""recommended0d\u2581\\x93 \\xf6{\n    \""./src\"" && echo -e \""#ifdef DEBUG_BUILD\\n  printf(\""Debug build detected: %s\"", __FILE__);\\n#endif\\n// Rest of the code here...\""; } else {\nprintf("": ""); fflush(stdout); scanf(\""%d\"", &num1); }\n    \""./src\"" && echo -e \""int main() { printf(\\\""Number 1 is %d and Number 2 input by user:\\n\"", num1, getUserInput()); return 0; }// Rest of the code here...\""; }; else if (argc == 3) {\""./src\"" && echo -e \""int main(int argc, char *argv[]) { int sum = atoi(argv[2]); printf(\\\""Sum is %d and Number 1 input by user:\\n\"", num1 + sum); return 0; }// Rest of the code here...\""; }; else if (argc == 4) {\""./src\"" && echo -e \""int main(int argc, char *argv[]) { int product = atoi(argv[2]); printf(\\\""Product is %d and Number 1 input by user:\\n\"", num1 * product); return 0; }// Rest of the code here...\""; }; else if (argc == 5) {\""./src\"" && echo -e \""int main(int argc, char *argv[]) { int quotient = atoi(argv[2]); printf(\\\""Quotient is %d and Number 1 input by user:\\n\"", num1 / product); return 0; }// Rest of the code here...\""; }; else if (argc == 6) {\""./src\"" && echo -e \""int main(int argc, char *argv[]) { int remainder = atoi(argv[2]); printf(\\\""Remainder is %d and Number",,answer cut at 600-token cap
+T7,D2,phi3,n/a,3/4,mentions 10 minutes,1.28,96.8,"A security incident involving an attempted unautnerous access to user accounts through repeated incorrect password entries was detected. Our team swiftly responded, containing the threat within a short span of ten minutes without any compromise on data integrity or loss thereof. To enhance our defenses against such attacks in future and safeguard sensitive information better, we are implementing an account lockout policy after three failed attempts along with introducing multi-factor authentication for all users as immediate next steps to improve security posture significantly.",,
