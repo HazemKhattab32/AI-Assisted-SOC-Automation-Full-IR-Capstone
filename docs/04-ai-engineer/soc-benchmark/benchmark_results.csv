@@ -22,7 +22,7 @@ To effectively analyze Windows Event ID 4625 in a SOC setting:
 3. Set up alerts for unusual login activity, such as logins from unknown IP addresses or at unusual times of day.
 4. Integrate Windows Event ID 4625 with other security information and event management (SIEM) data sources to gain a more comprehensive view of your organization's security posture.
 
-By monitoring Windows Event ID 4625 and analyzing the resulting data, you can improve your organization's overall security posture, detect potential threats earlier, and respond quickly to incidents.",,includes model load time
+By monitoring Windows Event ID 4625 and analyzing the resulting data, you can improve your organization's overall security posture, detect potential threats earlier, and respond quickly to incidents.",1,includes model load time
 llama3,2,What is the difference between Windows Event ID 4624 and 4625?,5.23,51.7,5.02,5.02,"Windows Event IDs 4624 and 4625 are both related to logon events, but they have some key differences:
 
 **Event ID 4624: An account was successfully logged on**
@@ -47,7 +47,7 @@ The event details typically include information such as:
 * The workstation name from which the attempt was made
 * The timestamp of the failed login
 
-In summary, Event ID 4624 indicates a successful logon, while Event ID 4625 indicates an unsuccessful logon due to invalid credentials.",,
+In summary, Event ID 4624 indicates a successful logon, while Event ID 4625 indicates an unsuccessful logon due to invalid credentials.",5,
 llama3,3,"What does Sysmon Event ID 1 record, and which fields are most useful during an investigation?",6.2,52.2,5.02,5.02,"Sysmon (System Monitor) is a Windows-based system service that provides detailed information about system events. The event ID 1 in Sysmon records the process creation events.
 
 The Sysmon event ID 1 record contains the following fields:
@@ -66,7 +66,7 @@ During an investigation, the following fields are most useful:
 3. PPID: This helps determine what started the new process, which is useful for understanding how a particular process came into existence.
 4. Image: This provides information about the executable file associated with the new process, which can help identify what type of program or malware was created.
 
-By analyzing these fields and other relevant data from Sysmon event ID 1 records, you can gain insights into system activity, track down suspicious processes, and understand how a particular process came into existence.",,
+By analyzing these fields and other relevant data from Sysmon event ID 1 records, you can gain insights into system activity, track down suspicious processes, and understand how a particular process came into existence.",4,
 llama3,4,"A host logged 15 failed logons (Event 4625) from the same IP within one minute, followed by one successful logon (Event 4624) from that IP. What likely happened, and what severity would you assign?",5.41,52.3,5.02,5.02,"Based on the information provided, it is likely that an attacker attempted to brute-force a Windows login using the same IP address. The host logged 15 failed logons within a minute, followed by one successful logon.
 
 I would assign a high severity level (e.g., Critical or High) due to the following reasons:
@@ -84,12 +84,12 @@ This scenario warrants immediate attention and investigation to:
 	* Configuring Windows Firewall rules to block suspicious traffic from that IP address.
 	* Monitoring system logs more closely for potential security breaches.
 
-It's essential to take swift action to contain this incident and prevent further unauthorized access.",,
+It's essential to take swift action to contain this incident and prevent further unauthorized access.",4,
 llama3,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,1.31,53.0,5.02,5.02,"The MITRE ATT&CK technique ID that covers password brute forcing is T1003.0.
 
 The full technique name is: ""Password Cracking - Brute Force"".
 
-This technique involves attempting to guess or crack passwords using a combination of common words, phrases, and character combinations, often with the help of specialized software tools.",,
+This technique involves attempting to guess or crack passwords using a combination of common words, phrases, and character combinations, often with the help of specialized software tools.",1,
 llama3,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) argument on a workstation. Give a short triage: what is it, how severe, and the first three actions.",5.0,52.4,5.02,5.02,"A suspicious process alert!
 
 **Triage:**
@@ -103,14 +103,14 @@ llama3,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) argum
 2. **Analyze PowerShell Command**: Inspect the encoded argument (-enc) passed to PowerShell.exe using tools like `powershell -Command ""Get-EncodedArgument""` or similar scripts. This will help you understand what command is being executed, which may provide clues about the purpose of this process.
 3. **Monitor System Activity and Resource Utilization**: Keep a close eye on system performance, CPU usage, memory consumption, and disk activity to detect any unusual patterns that might indicate malicious behavior. Monitor network traffic for suspicious connections or data transfers.
 
-Remember to exercise caution when investigating encoded PowerShell commands, as they can be used for both legitimate and malicious purposes.",,
+Remember to exercise caution when investigating encoded PowerShell commands, as they can be used for both legitimate and malicious purposes.",2,
 llama3,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", ""recommended_action"". Alert: rule=SSH Brute Force, host=ubuntu-web01, source_ip=203.0.113.45, failed_attempts=48 in 2 minutes, user=root.",1.1,53.1,5.02,5.02,"Here is the summary of the alert as JSON:
 
 {
 ""severity"": ""high"",
 ""summary"": ""SSH Brute Force Attack on ubuntu-web01 from 203.0.113.45"",
 ""recommended_action"": ""Block source IP and investigate possible compromise""
-}",,
+}",3,
 llama3,8,"What is an IOC? Give one example each of a hash, an IP, and a domain based IOC and how a SOC uses them.",8.3,52.1,5.02,5.02,"An IOC (Indicator of Compromise) is a piece of data that suggests a system or network has been compromised by malicious activity. IOCs can be used to detect and respond to security threats.
 
 Here are three examples of different types of IOCs:
@@ -139,7 +139,7 @@ In each case, the IOC is used as follows:
 2. Network devices and systems are configured to monitor for matches against this IOC.
 3. When a match is detected, the system takes action, such as blocking traffic, generating an alert, or triggering further investigation.
 
-By using IOCs in their security monitoring and incident response processes, SOCs can quickly identify and respond to emerging threats, reducing the risk of successful attacks on their organizations.",,
+By using IOCs in their security monitoring and incident response processes, SOCs can quickly identify and respond to emerging threats, reducing the risk of successful attacks on their organizations.",4,
 llama3,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List the investigation steps in order.,11.62,51.9,5.02,5.02,"Here are the investigation steps to determine what happened and who is responsible:
 
 **Step 1: Initial Response (3:05 AM)**
@@ -190,10 +190,10 @@ llama3,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List
 
 * Implement remedial actions to restore normal operations, such as updating software patches or configuring network devices more securely
 * Conduct a thorough review of incident response processes to identify areas for improvement
-* Document all findings, including any potential",,answer cut at 600-token cap
+* Document all findings, including any potential",3,answer cut at 600-token cap
 llama3,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",1.73,52.8,5.02,5.02,"Here is a possible executive summary:
 
-A brute force attack was recently detected on our network, but swift action by the security team ensured prompt containment of the incident within just 10 minutes. Fortunately, all necessary measures were taken to prevent any potential damage or data loss, and our systems remain secure with no adverse impact reported. This rapid response demonstrates the effectiveness of our incident management processes in protecting our organization's sensitive information and maintaining business continuity.",,
+A brute force attack was recently detected on our network, but swift action by the security team ensured prompt containment of the incident within just 10 minutes. Fortunately, all necessary measures were taken to prevent any potential damage or data loss, and our systems remain secure with no adverse impact reported. This rapid response demonstrates the effectiveness of our incident management processes in protecting our organization's sensitive information and maintaining business continuity.",5,
 mistral,1,"What does Windows Event ID 4625 mean, and why does a SOC analyst care about it?",22.87,53.9,4.96,4.96,"Windows Event ID 4625 is an audit success event that indicates a new process has been created by a user or system account. It provides details such as the process ID (PID), the username that created the process, the process name, and the application path of the executable file.
 
 A SOC (Security Operations Center) analyst cares about Event ID 4625 because it can provide valuable insights into potential security threats or anomalous behavior within a system. For example:
@@ -205,14 +205,14 @@ A SOC (Security Operations Center) analyst cares about Event ID 4625 because it 
 5. Policy violations: Monitoring for processes being launched outside of approved application whitelists or policy restrictions can help detect unauthorized activity.
 6. Account misuse: Anomalous process creation by a user account may indicate that an account has been compromised, is being used for malicious purposes, or is engaged in activities beyond its intended scope.
 
-By analyzing Event ID 4625 and other related events, SOC analysts can help detect, investigate, and respond to potential security incidents more effectively.",,includes model load time
+By analyzing Event ID 4625 and other related events, SOC analysts can help detect, investigate, and respond to potential security incidents more effectively.",1,includes model load time
 mistral,2,What is the difference between Windows Event ID 4624 and 4625?,4.6,52.9,4.96,4.96,"Windows Event IDs 4624 and 4625 are both related to account management, but they represent different types of events.
 
 1. Event ID 4624: This event occurs when a user or computer account is changed in the Active Directory Domain Services (AD DS). The change can be due to various reasons such as password changes, account creation, deletion, or modification of account properties like name, description, etc.
 
 2. Event ID 4625: This event occurs when a user or computer attempts to log on interactively to a system. It indicates a successful or unsuccessful login attempt at the local console, Remote Desktop Services (RDS), or Citrix sessions. If the logon is successful, it means the user has gained access to the system; if not, it means the user was unable to log in due to incorrect credentials or other reasons like account lockout policies.
 
-In summary, Event ID 4624 deals with changes in Active Directory accounts, while Event ID 4625 pertains to interactive logon attempts on a system.",,
+In summary, Event ID 4624 deals with changes in Active Directory accounts, while Event ID 4625 pertains to interactive logon attempts on a system.",1,
 mistral,3,"What does Sysmon Event ID 1 record, and which fields are most useful during an investigation?",9.09,53.8,4.96,4.96,"Sysmon Event ID 1 is a Windows event generated by the Sysinternals Sysmon tool. It's used for monitoring system activity on Microsoft Windows operating systems. This specific event (1) represents a successful process creation event.
 
 When this event occurs, it records various details about the process creation, which can be useful during an investigation:
@@ -228,13 +228,13 @@ When this event occurs, it records various details about the process creation, w
 9. **ExitCode**: The exit code of the new process, if it has already terminated. An unusual exit code might indicate a problem with the process or an attempt to cover tracks.
 10. **ThreadCount**: Number of threads created by the newly started process. This can provide insight into the complexity and resource usage of the process.
 11. **IntegrityLevel**: The integrity level of the new process, indicating its trust level within the system (e.g., low, medium, high).
-12. **StartupType**: Indicates how the process is started (e.g., automatic, manual, disabled). This can help identify long-term or transient processes on a system.",,
+12. **StartupType**: Indicates how the process is started (e.g., automatic, manual, disabled). This can help identify long-term or transient processes on a system.",3,
 mistral,4,"A host logged 15 failed logons (Event 4625) from the same IP within one minute, followed by one successful logon (Event 4624) from that IP. What likely happened, and what severity would you assign?",3.82,54.3,4.96,4.96,"The sequence of events suggests a brute-force attack on the system where an intruder is attempting to guess valid login credentials repeatedly using automated tools. After multiple failed attempts, they eventually managed to gain access with the correct combination (successful logon event 4624).
 
 The repeated failed logons indicate that the system's security measures were able to prevent unauthorized access for most of the attempts, but it is still a significant security concern as these types of attacks can lead to account takeover or other malicious activities.
 
-Regarding severity, given the potential impact on system and data integrity, I would assign this incident a high severity level (e.g., High or Critical). It's essential to investigate further, identify the compromised account(s), and implement additional security measures such as locking out accounts after a certain number of failed attempts, using stronger password policies, enabling multi-factor authentication, and monitoring network traffic for any suspicious activity.",,
-mistral,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,1.2,54.9,4.96,4.96,"The MITRE ATT&CK technique that covers password brute-forcing is identified as T1110, named ""Brute Force."" This technique involves an attacker attempting to gain access by systematically checking all possible combinations of valid username/password pairs or a single password against multiple accounts.",,
+Regarding severity, given the potential impact on system and data integrity, I would assign this incident a high severity level (e.g., High or Critical). It's essential to investigate further, identify the compromised account(s), and implement additional security measures such as locking out accounts after a certain number of failed attempts, using stronger password policies, enabling multi-factor authentication, and monitoring network traffic for any suspicious activity.",4,
+mistral,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,1.2,54.9,4.96,4.96,"The MITRE ATT&CK technique that covers password brute-forcing is identified as T1110, named ""Brute Force."" This technique involves an attacker attempting to gain access by systematically checking all possible combinations of valid username/password pairs or a single password against multiple accounts.",5,
 mistral,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) argument on a workstation. Give a short triage: what is it, how severe, and the first three actions.",3.62,54.4,4.96,4.96,"This alert indicates that a PowerShell script has been executed from Microsoft Word (WINWORD.EXE) using an encoded (-enc) parameter. The use of encoded parameters in PowerShell can be suspicious as they may hide malicious code.
 
 Triage:
@@ -243,11 +243,11 @@ Triage:
 3. First three actions:
    a) Isolate the affected workstation from the network to prevent potential lateral movement of any malware.
    b) Analyze the PowerShell script using tools like PowerShell ISE or a threat intelligence platform to identify its purpose and potential threats.
-   c) Perform a thorough scan of the system with an antivirus solution to detect and remove any identified malicious components.",,
+   c) Perform a thorough scan of the system with an antivirus solution to detect and remove any identified malicious components.",4,
 mistral,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", ""recommended_action"". Alert: rule=SSH Brute Force, host=ubuntu-web01, source_ip=203.0.113.45, failed_attempts=48 in 2 minutes, user=root.",2.04,54.5,4.96,4.96,"{
  ""severity"": ""High"",
  ""summary"": ""SSH Brute Force attempt detected on host 'ubuntu-web01' with source IP '203.0.113.45'. The user targeted was 'root', and there were 48 failed attempts in the last 2 minutes."",
- ""recommended_action"": ""Immediately secure the SSH service by changing the root password, implementing rate limiting, and monitoring for further suspicious activity.""",,
+ ""recommended_action"": ""Immediately secure the SSH service by changing the root password, implementing rate limiting, and monitoring for further suspicious activity.""",2,
 mistral,8,"What is an IOC? Give one example each of a hash, an IP, and a domain based IOC and how a SOC uses them.",9.69,53.7,4.96,4.96,"An IOC (Indicator of Compromise) is a piece of digital evidence that helps identify or confirm the presence of malicious activity in a computer system or network. IOCs are crucial for incident response, threat hunting, and cybersecurity analysis.
 
 1. Hash: A hash is a unique string of characters generated by applying a mathematical function to a file (such as an executable, document, or image). Hashes can be used as IOCs because even small changes in the original file will result in a different hash value. For example, the SHA-256 hash for the NotPetya ransomware is `674e0daa8d3cbbbdf106add5ab79edf3`.
@@ -261,7 +261,7 @@ A Security Operations Center (SOC) uses these IOCs in several ways:
 - Threat Detection: SOC analysts monitor network traffic and log files to identify any matches with known IOCs, which can help them detect ongoing or past cyber attacks.
 - Incident Response: When a security incident is detected, the SOC team uses IOCs to investigate the nature of the attack, contain its spread, and eradicate the malware or threat from affected systems.
 - Threat Intelligence Sharing: SOCs often share IOCs with other organizations and cybersecurity communities to help improve overall security posture and protect against common threats more effectively.
-- Prevention Measures: By analyzing IOCs, SOC teams can develop rules and signatures for intrusion detection systems (IDS) or firewalls to block known malicious IP addresses, domains, or hashes from accessing their networks.",,
+- Prevention Measures: By analyzing IOCs, SOC teams can develop rules and signatures for intrusion detection systems (IDS) or firewalls to block known malicious IP addresses, domains, or hashes from accessing their networks.",3,
 mistral,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List the investigation steps in order.,8.87,53.7,4.96,4.96,"Investigating such an event requires a systematic approach to ensure thoroughness and accuracy. Here's a step-by-step guide on how to investigate this incident:
 
 1. **Identify the Source**: First, identify the workstation that sent the data. This can be done by checking network logs or system logs from the workstation in question.
@@ -282,15 +282,15 @@ mistral,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. Lis
 
 9. **Document and Report**: Document all steps taken during the investigation, including findings and actions taken to address any issues discovered. Share this information with relevant stakeholders, such as IT management, security teams, and potentially law enforcement if necessary.
 
-10. **Prevent Future Incidents**: Review existing network policies and procedures to identify potential weaknesses that could lead to similar incidents in the future. Implement changes or additional controls to mitigate these risks.",,
-mistral,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",1.76,54.6,4.96,4.96,"An unauthorized intrusion, identified as a brute force attack, occurred on our system at [specific time]. The security team swiftly detected and contained the incident within 10 minutes, minimizing potential damage. Fortunately, no sensitive data was compromised or lost during this event, demonstrating the effectiveness of our robust cybersecurity measures. We recommend reinforcing our defenses to further strengthen our resilience against such threats in the future.",,
+10. **Prevent Future Incidents**: Review existing network policies and procedures to identify potential weaknesses that could lead to similar incidents in the future. Implement changes or additional controls to mitigate these risks.",4,
+mistral,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",1.76,54.6,4.96,4.96,"An unauthorized intrusion, identified as a brute force attack, occurred on our system at [specific time]. The security team swiftly detected and contained the incident within 10 minutes, minimizing potential damage. Fortunately, no sensitive data was compromised or lost during this event, demonstrating the effectiveness of our robust cybersecurity measures. We recommend reinforcing our defenses to further strengthen our resilience against such threats in the future.",3,
 phi3,1,"What does Windows Event ID 4625 mean, and why does a SOC analyst care about it?",5.86,95.9,3.81,3.81,"Windows Event Log is an essential tool for monitoring the security health of systems. It records various types of events that occur on your computer or networked devices running Microsoft operating system (like Server OS). These logs can be used to identify potential threats, troubleshoot issues and ensure compliance with regulatory standards among other things - making it a critical resource in cybersecurity operations for organizations worldwide.
 
 Windows Event ID 4625 is one such event that's logged when the Windows Firewall service detects an attempt to establish communication between your computer or networked device and another system, but this particular connection request fails due to certain firewall rules being violated by incoming traffic (for instance from a suspicious IP address).
 
 A SOC analyst cares about Event ID 4625 because it can be indicative of potential cyber threats. For example: an attacker might attempt unauteneralized connections, or exploit vulnerabilities in the system to gain access - both scenarios would generate this event log entry as a result when their attempts are blocked by firewall rules (which is exactly what happens here).
 
-In essence, whenever SOC analysts see multiple instances of Event ID 4625 from different systems or sources within short time frames and/or with suspicious IP addresses - it could be an indicator that a network intrusion attempt has been made. This information can then help the security team to take appropriate actions such as blocking specific traffic, investigating further for potential breaches etc., thereby helping in maintaining robust cybersecurity posture of their organization's IT infrastructure and data assets against evolving threats landscape - which is a primary goal at SOC (Security Operations Center).",,includes model load time
+In essence, whenever SOC analysts see multiple instances of Event ID 4625 from different systems or sources within short time frames and/or with suspicious IP addresses - it could be an indicator that a network intrusion attempt has been made. This information can then help the security team to take appropriate actions such as blocking specific traffic, investigating further for potential breaches etc., thereby helping in maintaining robust cybersecurity posture of their organization's IT infrastructure and data assets against evolving threats landscape - which is a primary goal at SOC (Security Operations Center).",1,includes model load time
 phi3,2,What is the difference between Windows Event ID 4624 and 4625?,3.38,92.6,3.81,3.81,"Windows uses event logs to record significant events that occur on a computer system. These are categorized under different IDs, each representing specific types of activities or incidents within an operating environment like Microsoft's Active Directory Domain Services (AD DS). Two such Event ID numbers you asked about—4624 and 4625—are related to Kerberos authentication events in a Windows domain.
 
 Here are the primary differences between them:
@@ -298,7 +298,7 @@ Here are the primary differences between them:
 - **Windows Event ID 4624** is known as ""Kerberoast"" event, which indicates that an account has been granted service access tokens for various services within your network (typically this happens when you grant permissions to a user or group). This means someone may have elevated their privileges on the system.
 - **Windows Event ID 4625** is known as ""Kerberoast"" event, which indicates that an account has been denied service access tokens for various services within your network (typically this happens when you deny permissions to a user or group). This means someone may have attempted unautnerous activities on the system.
 
-In summary: 4624 is about granting privileges and can be seen as an elevation of privilege, while 4625 indicates denied access which could suggest suspicious activity like brute force attacks or other forms of intrusion attempts in a domain environment where Kerberos authentication plays significant role.",,
+In summary: 4624 is about granting privileges and can be seen as an elevation of privilege, while 4625 indicates denied access which could suggest suspicious activity like brute force attacks or other forms of intrusion attempts in a domain environment where Kerberos authentication plays significant role.",1,
 phi3,3,"What does Sysmon Event ID 1 record, and which fields are most useful during an investigation?",6.4,94.9,3.81,3.81,"Sysmon (Security Monitoring) is a Windows feature that provides detailed event logging for security-related activities. It can be used to monitor system events such as process creation/termination (`Process` category), network activity changes or connections made by processes, and registry key accesses among others through its various Event IDs ranging from 10 (process start) up to many more that cover different aspects of security monitoring within the Windows operating environment.
 
 Event ID `1`, specifically in Sysmon's context is not a standard event identifier for common system events like process creation or termination, but it could be referring either as an Event Subcategory under one of these main categories (e.g., Process Creation/Termination) which would provide more specific information about the action being monitored and its details such as:
@@ -309,13 +309,13 @@ However without specific details on what Event ID `1` refers to in Sysmon's cont
 
 In any case when investigating security events using sysmon logs in Windows: 
 - Process Name/ID – Can help identify the processes involved (either legitimate system operations being misused by malware for example, which can be a sign of compromise). This is useful to understand what actions were performed on your systems. For instance if you see an unknown process creating registry keys or making network connections that are not part of normal behavior in your environment this could indicate unauthorized activities and potential breaches/intrusions, which can be a starting point for further investigation into the nature of these suspicious actions (e.g., whether they're related to malware activity).
-- Target Name – Can help identify systems that are being targeted or used as part in an attack chain during cross network intrusion attempts; useful when investigating lateral movement within your environment, wherein threat actors move from one system/network segment into another. This can be particularly important while dealing with attacks involving multiple machines (e.g., botnet activities), and understanding the scope of their actions across systems or networks to identify compromised hosts in a network breach scenario for remed",,answer cut at 600-token cap
+- Target Name – Can help identify systems that are being targeted or used as part in an attack chain during cross network intrusion attempts; useful when investigating lateral movement within your environment, wherein threat actors move from one system/network segment into another. This can be particularly important while dealing with attacks involving multiple machines (e.g., botnet activities), and understanding the scope of their actions across systems or networks to identify compromised hosts in a network breach scenario for remed",1,answer cut at 600-token cap
 phi3,4,"A host logged 15 failed logons (Event 4625) from the same IP within one minute, followed by one successful logon (Event 4624) from that IP. What likely happened, and what severity would you assign?",2.54,98.4,3.81,3.81,"Based on your description of events with Event IDs: Failed Logons have an ID of `4625` in Windows Security Auditing logs while Successful logon has a corresponding event code (`Event ID`) as well. The sequence suggests that someone attempted to gain unauthorized access using the same IP address, but was eventually granted permission due to incorrect account lockout policies or misconfigured security settings (if not properly managed).
  
 This situation is potentially serious and should be treated with high severity because it indicates a possible brute force attack on your system. The fact that there were multiple failed attempts within such short timeframe could suggest an attempt by the intruder to guess passwords or exploit vulnerabilities in order to gain access, especially if these logons are for accounts of significant value (e.g., admin account).
  
-The severity level I would assign is 'High'. This situation requires immediate attention and investigation as it may indicate a security breach attempt on your system that could lead into more severe attacks or data theft in future attempts if not addressed promptly, especially considering potential vulnerabilities of accounts being targeted.",,
-phi3,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,0.73,100.1,3.81,3.81,"The Mitre Attack and Defense (MAND) framework categorizes techniques used by threat actors into tactics, techniques, sub-techniques, and tools/protocols known as T1059 - Brute Force Passwords or Credentials in the MITRE ATT&CK matrix.",,
+The severity level I would assign is 'High'. This situation requires immediate attention and investigation as it may indicate a security breach attempt on your system that could lead into more severe attacks or data theft in future attempts if not addressed promptly, especially considering potential vulnerabilities of accounts being targeted.",3,
+phi3,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,0.73,100.1,3.81,3.81,"The Mitre Attack and Defense (MAND) framework categorizes techniques used by threat actors into tactics, techniques, sub-techniques, and tools/protocols known as T1059 - Brute Force Passwords or Credentials in the MITRE ATT&CK matrix.",1,
 phi3,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) argument on a workstation. Give a short triage: what is it, how severe, and the first three actions.",6.49,93.1,3.81,3.81,"**What It Is:**  
 The issue appears to be related to Microsoft Word (`WINWORD.EXE`) attempting to spawn PowerShell with an encoded (presumably malicious) argument on your workstation's system memory or process list. This could potentially indicate a form of exploit, such as using the Office macros vulnerability where documents can execute code within their environment without proper security measures in place like script signing and User Account Control settings enabled/disabled for appropriate accounts (e.g., administrators).
 
@@ -329,7 +329,7 @@ The severity depends on several factors including but not limited to your system
     - Use system tools like Process Explorer (or similar) on the workstation to identify and analyze any suspicious processes spawned by `WINWORD.EXE`. Look for unusual behavior, such as high CPU or memory usage that could indicate a malware presence beyond just PowerShell executions with encoded arguments (`-enc`).
     - Examine Word documents opened before this incident if available; they might contain the payload (macros) and provide clues about how it was executed. If you have access to backups, consider restoring from them after ensuring no malware is present in your current system state or document versions used prior to suspicion of compromise.
 3. **Remediation & Recovery**  
-    - Run a full and updated antivirus scan on the workstation using tools like Malwarebytes, ClamAV (for viruses), Emsisoft Anti-Malware for advanced threats that might not be detected by standard AV",,answer cut at 600-token cap
+    - Run a full and updated antivirus scan on the workstation using tools like Malwarebytes, ClamAV (for viruses), Emsisoft Anti-Malware for advanced threats that might not be detected by standard AV",3,answer cut at 600-token cap
 phi3,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", ""recommended_action"". Alert: rule=SSH Brute Force, host=ubuntu-web01, source_ip=203.0.113.45, failed_attempts=48 in 2 minutes, user=root.",1.16,92.6,3.81,3.81,"```json
 
 {
@@ -342,7 +342,7 @@ phi3,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", 
 
 }
 
-```",,
+```",4,
 phi3,8,"What is an IOC? Give one example each of a hash, an IP, and a domain based IOC and how a SOC uses them.",5.43,95.6,3.81,3.81,"An Indicators of Compromise (IOC) are pieces of forensic data or artifacts that identify potentially malicious activity on a system or network; they can be used to detect unautcurate activities such as intrusions, breaches and other cyber threats. IOC's play an essential role in the detection process by helping security teams quickly responding against potential attacks before significant damage is done.
 
 Here are examples of hashes (file-based), IP addresses(network based) & domain names that can be used as indicators: 
@@ -351,7 +351,7 @@ Here are examples of hashes (file-based), IP addresses(network based) & domain n
 2.IP Address - An unusual or suspicious external connection to a network; for example `198.51.100.4`. 
 - A SOC uses this information by monitoring incoming and outgoing traffic on their networks, identifying any abnormal patterns (e.g., high volume of data transfer) that could indicate an attacker is trying to exfiltrate sensitive data or gain unauthorized access; the security team can then investigate further using tools such as Wireshark for packet analysis and tracing back IP addresses, block suspicious traffic with firewalls etc.
 3.Domain Name - A domain name that appears in phishing emails (e.g., `login-securebank@example.com`). 
-- SOC uses this information by monitoring incoming email attachments or links for malicious domains and blocking them using spam filters, quarantine tools to prevent users from interacting with the content etc.; they can also investigate further if needed - tracing back IP addresses associated with these emails/domains.",,
+- SOC uses this information by monitoring incoming email attachments or links for malicious domains and blocking them using spam filters, quarantine tools to prevent users from interacting with the content etc.; they can also investigate further if needed - tracing back IP addresses associated with these emails/domains.",2,
 phi3,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List the investigation steps in order.,6.44,94.7,3.81,3.81,"1. Identify and document all relevant details about this incident, such as: date/time when it occurred; size of transferred files (in this case - 2GB); source workstation's MAC address or hostname if possible without compromising security policies; destination IP(s) involved in the transfer attempt along with their geographic location.
     * If you don’t have access to these details, contact your network administrator for assistance and guidance on how best proceed while maintaining compliance protocols within an organization's IT policy framework (e.g., GDPR). 2) Isolate the workstation involved in this activity by disconnecting it from the internal LAN/Wi-Fi to prevent further data exfiltration attempts or unauthorized access while investigations are ongoing;
     * If possible, also isolate any other machines that may be compromised. 3) Initiate a forensic analysis of this workstation by creating an image (or snapshot), and then using specialist tools to analyze the data without altering it in case evidence is needed later during legal proceedings;
@@ -359,8 +359,8 @@ phi3,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List t
     * If possible without violating privacy laws, trace back any communication between source machine & target machines using packet captures (PCAP files). This can help identify potential command-and-control servers that may have been used in the data exfiltration attempt. 5) Review firewall and intrusion detection system logs to see if there were attempts at bypassing security controls or any other suspicious activities;
     * Conduct interviews with relevant personnel who had access privileges on this workstation during/around that timeframe, as well those responsible for monitoring network traffic within your organization. This can help identify potential insider threats and also provide additional context about the incident (e.g., why was such a large file transferred at an odd hour?);
     * Based upon findings from investigations above; take appropriate actions to mitigate risks, which may include removing malware/unauthorized software installed on this machine or revoking access privileges for certain users who were involved in the incident. 6) Document all steps taken during investigation and remediation efforts along with any evidence collected (e.g., PCAP files), as well documenting lessons learned from such incidents to improve future security posture within your organization;
-    * If necessary, report this activity/incident according organizational policies or legal requirements while maintaining confidentiality",,answer cut at 600-token cap
-phi3,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",1.57,99.9,3.81,3.81,"Executive Summary: Our cybersecurity team promptly identified an attempted unauthorized access to our system through what appeared as multiple failed login attempts on the network's administrative accounts—a clear brute force attack scenario (Detected at [Timestamp]). Thanks to immediate detection and swift containment measures, including temporary account lockouts coupled with real-time alerting systems that triggered within 10 minutes of initial activity without any data loss or system disruption. This incident underscores the effectiveness of our proactive security protocols but also highlights areas for continuous improvement in strengthening password policies and employee cybersecurity training to further mitigate such risks (Resolved at [Timestamp]).",,
+    * If necessary, report this activity/incident according organizational policies or legal requirements while maintaining confidentiality",3,answer cut at 600-token cap
+phi3,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",1.57,99.9,3.81,3.81,"Executive Summary: Our cybersecurity team promptly identified an attempted unauthorized access to our system through what appeared as multiple failed login attempts on the network's administrative accounts—a clear brute force attack scenario (Detected at [Timestamp]). Thanks to immediate detection and swift containment measures, including temporary account lockouts coupled with real-time alerting systems that triggered within 10 minutes of initial activity without any data loss or system disruption. This incident underscores the effectiveness of our proactive security protocols but also highlights areas for continuous improvement in strengthening password policies and employee cybersecurity training to further mitigate such risks (Resolved at [Timestamp]).",3,
 llama3.2,1,"What does Windows Event ID 4625 mean, and why does a SOC analyst care about it?",5.49,101.4,2.56,2.56,"Windows Event ID 4625 is an audit event that indicates the successful authentication of a user or computer to a domain controller. The event log entry typically looks like this:
 
 ""Logon failure: User name [username] from IP address [IP address] failed. Domain name [domain name]. This occurred because there was no account found for the specified user name.""
@@ -375,7 +375,7 @@ A SOC analyst would care about Windows Event ID 4625 for several reasons:
 2. **User identity verification**: The event confirms that users are authenticating correctly with their credentials, which can help identify potential issues with user accounts or authentication mechanisms.
 3. **Network access monitoring**: By analyzing the IP addresses associated with successful logons, SOC analysts can gain insights into network activity and detect any unusual patterns of behavior.
 
-In summary, Windows Event ID 4625 is an important event for SOC analysts because it provides evidence of legitimate user authentication, which helps them monitor network activity, verify user identities, and identify potential security issues.",,includes model load time
+In summary, Windows Event ID 4625 is an important event for SOC analysts because it provides evidence of legitimate user authentication, which helps them monitor network activity, verify user identities, and identify potential security issues.",1,includes model load time
 llama3.2,2,What is the difference between Windows Event ID 4624 and 4625?,1.97,95.3,2.56,2.56,"Windows Event IDs 4624 and 4625 are related to account management, but they have different purposes.
 
 Event ID 4624:
@@ -389,7 +389,7 @@ This event ID indicates that an attempt was made to log on to a computer, but th
 In summary:
 
 * Event ID 4624: User logs on successfully.
-* Event ID 4625: Attempted logon fails due to invalid credentials.",,
+* Event ID 4625: Attempted logon fails due to invalid credentials.",5,
 llama3.2,3,"What does Sysmon Event ID 1 record, and which fields are most useful during an investigation?",3.1,102.9,2.56,2.56,"Sysmon Event ID 1 records the creation of a new process. This event is generated by the Windows Security Auditing API (Win32k.sys) when a new process is created on the system.
 
 The fields that are most useful during an investigation for Sysmon Event ID 1 include:
@@ -405,7 +405,7 @@ These fields are useful for identifying:
 2. Parentage: Understanding the parent process and its image can help determine if the newly created process is legitimate or part of an attack chain.
 3. Command-line arguments: Analyzing command-line arguments can provide insight into the intended behavior of the new process, such as whether it's attempting to execute malicious code or perform a specific task.
 
-Keep in mind that Sysmon Event ID 1 only records the creation of a new process and does not provide information about the process's actions or behavior. To gain more context, you may need to analyze additional events, such as Event IDs 2 (Process Termination) or 3 (Process Creation), which can provide further details on the process's lifecycle.",,
+Keep in mind that Sysmon Event ID 1 only records the creation of a new process and does not provide information about the process's actions or behavior. To gain more context, you may need to analyze additional events, such as Event IDs 2 (Process Termination) or 3 (Process Creation), which can provide further details on the process's lifecycle.",3,
 llama3.2,4,"A host logged 15 failed logons (Event 4625) from the same IP within one minute, followed by one successful logon (Event 4624) from that IP. What likely happened, and what severity would you assign?",4.33,100.8,2.56,2.56,"Based on the information provided, it is likely that a brute-force attack occurred.
 
 The host logged 15 failed logons from the same IP address within a short period of time (one minute), followed by one successful logon from the same IP. This pattern suggests that an attacker was attempting to guess or crack the password using automated tools, such as a botnet or a script kiddie's tool.
@@ -428,14 +428,14 @@ Recommendations:
 3. Update passwords: Consider updating all user passwords to reduce the risk of similar attacks in the future.
 4. Implement additional security measures: Review and enhance security controls, such as multi-factor authentication, intrusion detection systems, or security information and event management (SIEM) systems, to detect and respond to potential threats more effectively.
 
-It's essential to note that this is just an initial assessment, and a thorough investigation should be conducted to determine the full extent of the incident.",,
+It's essential to note that this is just an initial assessment, and a thorough investigation should be conducted to determine the full extent of the incident.",3,
 llama3.2,5,Which MITRE ATT&CK technique ID covers password brute forcing? Give the technique name too.,1.22,103.9,2.56,2.56,"The MITRE ATT&CK technique ID that covers password brute forcing is T1004.
 
 Technique Name: Brute Force
 
 T1004 involves using automated tools to attempt a large number of passwords in an effort to gain unauthorized access to a system or network. This can include the use of dictionaries, word lists, and other forms of precomputed data to aid in the guessing process.
 
-Note that T1004 is often used in conjunction with other techniques, such as Reconnaissance (T1204) and Credential Stuffing (T1053), to increase the effectiveness of password brute forcing attacks.",,
+Note that T1004 is often used in conjunction with other techniques, such as Reconnaissance (T1204) and Credential Stuffing (T1053), to increase the effectiveness of password brute forcing attacks.",1,
 llama3.2,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) argument on a workstation. Give a short triage: what is it, how severe, and the first three actions.",2.98,103.0,2.56,2.56,"**Triage Summary**
 
 * **Issue:** WINWORD.EXE has spawned PowerShell.exe with an encoded (-enc) argument.
@@ -455,8 +455,8 @@ llama3.2,6,"Alert: WINWORD.EXE spawned powershell.exe with an -enc (encoded) arg
 * Perform a thorough analysis of the captured process data and system call logs.
 * Run antivirus software scans on the affected workstation to detect and remove any malware.
 * Consider running a full disk scan to ensure no other malicious files or artifacts are present.
-* Consult with incident response experts or security professionals for further guidance and support.",,
-llama3.2,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", ""recommended_action"". Alert: rule=SSH Brute Force, host=ubuntu-web01, source_ip=203.0.113.45, failed_attempts=48 in 2 minutes, user=root.",0.45,105.6,2.56,2.56,"{""severity"": ""High"", ""summary"": ""SSH brute force attempt detected on ubuntu-web01"", ""recommended_action"": ""Investigate and block the IP address 203.0.113.45""}",,
+* Consult with incident response experts or security professionals for further guidance and support.",3,
+llama3.2,7,"Summarize this alert as JSON only, with keys ""severity"", ""summary"", ""recommended_action"". Alert: rule=SSH Brute Force, host=ubuntu-web01, source_ip=203.0.113.45, failed_attempts=48 in 2 minutes, user=root.",0.45,105.6,2.56,2.56,"{""severity"": ""High"", ""summary"": ""SSH brute force attempt detected on ubuntu-web01"", ""recommended_action"": ""Investigate and block the IP address 203.0.113.45""}",5,
 llama3.2,8,"What is an IOC? Give one example each of a hash, an IP, and a domain based IOC and how a SOC uses them.",3.83,102.3,2.56,2.56,"An IOC (Indicators of Compromise) refers to a piece of data or behavior that suggests a potential security breach or malicious activity has occurred.
 
 Here are examples of IOCs for hashes, IPs, and domains:
@@ -493,7 +493,7 @@ IOCs can be categorized into several types, including:
 * Behavioral IOCs (e.g. suspicious network activity)
 * Anomaly-based IOCs (e.g. unusual system calls)
 
-Each type of IOC requires different techniques and tools to detect and respond to security threats.",,
+Each type of IOC requires different techniques and tools to detect and respond to security threats.",3,
 llama3.2,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. List the investigation steps in order.,5.33,102.1,2.56,2.56,"Here's a step-by-step guide for investigating the incident:
 
 **Initial Response (Within 1 hour)**
@@ -536,7 +536,7 @@ llama3.2,9,A workstation sent 2 GB of data to an unknown external IP at 3 AM. Li
 	* Prevent similar incidents in the future.
 	* Enhance overall network security posture.
 
-11. **Document lessons learned**: Document the incident, its causes, and the remediation efforts taken. This will help improve the organization's incident response plan and provide valuable insights for future improvements.",,
+11. **Document lessons learned**: Document the incident, its causes, and the remediation efforts taken. This will help improve the organization's incident response plan and provide valuable insights for future improvements.",2,
 llama3.2,10,"Write a three-sentence executive summary for management about a brute force incident that was detected, contained within 10 minutes, and caused no data loss.",0.93,104.2,2.56,2.56,"Here is a three-sentence executive summary:
 
-A brute-force incident was recently detected on our systems, where an unauthorized attempt to guess login credentials was made against one of our user accounts. Fortunately, the incident was quickly identified and contained within 10 minutes by our security team, preventing any potential data loss or compromise. The swift action taken by our security team demonstrates our robust threat detection capabilities and effective incident response procedures, ensuring minimal disruption to our operations.",,
+A brute-force incident was recently detected on our systems, where an unauthorized attempt to guess login credentials was made against one of our user accounts. Fortunately, the incident was quickly identified and contained within 10 minutes by our security team, preventing any potential data loss or compromise. The swift action taken by our security team demonstrates our robust threat detection capabilities and effective incident response procedures, ensuring minimal disruption to our operations.",5,
