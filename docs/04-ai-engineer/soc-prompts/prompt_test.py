@@ -264,7 +264,7 @@ def load_library(path):
 
     prompts = {}
     # split on "### X1." headings
-    parts = re.split(r"^### ([A-D]\d)\.", text, flags=re.M)
+    parts = re.split(r"^### ([A-E]\d)\.", text, flags=re.M)
     for i in range(1, len(parts), 2):
         pid, body = parts[i], parts[i + 1]
         body = body.split("\n## ")[0]  # stop at next section

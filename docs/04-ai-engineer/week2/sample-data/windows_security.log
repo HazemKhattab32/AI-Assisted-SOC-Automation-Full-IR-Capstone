@@ -1,0 +1,88 @@
+EventID: 4624
+TimeCreated: 2026-10-30T08:45:03Z
+Computer: WS-FIN-03
+TargetUserName: jsmith
+LogonType: 2
+IpAddress: -
+
+EventID: 4625
+TimeCreated: 2026-10-30T10:02:11Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 3
+IpAddress: 203.0.113.45
+Status: 0xC000006D
+SubStatus: 0xC000006A
+
+EventID: 4625
+TimeCreated: 2026-10-30T10:02:15Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 3
+IpAddress: 203.0.113.45
+Status: 0xC000006D
+SubStatus: 0xC000006A
+
+EventID: 4625
+TimeCreated: 2026-10-30T10:02:19Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 3
+IpAddress: 203.0.113.45
+Status: 0xC000006D
+SubStatus: 0xC000006A
+
+EventID: 4625
+TimeCreated: 2026-10-30T10:02:24Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 3
+IpAddress: 203.0.113.45
+Status: 0xC000006D
+SubStatus: 0xC000006A
+
+EventID: 4625
+TimeCreated: 2026-10-30T10:02:29Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 3
+IpAddress: 203.0.113.45
+Status: 0xC000006D
+SubStatus: 0xC000006A
+
+EventID: 4624
+TimeCreated: 2026-10-30T10:02:41Z
+Computer: WIN-SRV01
+TargetUserName: administrator
+LogonType: 10
+IpAddress: 203.0.113.45
+
+EventID: 4672
+TimeCreated: 2026-10-30T10:02:41Z
+Computer: WIN-SRV01
+SubjectUserName: administrator
+PrivilegeList: SeDebugPrivilege, SeBackupPrivilege
+
+EventID: 4720
+TimeCreated: 2026-10-30T10:05:07Z
+Computer: WIN-SRV01
+SubjectUserName: administrator
+TargetUserName: svc_backup2
+
+EventID: 4732
+TimeCreated: 2026-10-30T10:05:19Z
+Computer: WIN-SRV01
+SubjectUserName: administrator
+MemberName: svc_backup2
+GroupName: Administrators
+
+EventID: 1102
+TimeCreated: 2026-10-30T10:31:55Z
+Computer: WIN-SRV01
+SubjectUserName: administrator
+
+EventID: 4634
+TimeCreated: 2026-10-30T12:30:10Z
+Computer: WS-FIN-03
+TargetUserName: jsmith
+LogonType: 2

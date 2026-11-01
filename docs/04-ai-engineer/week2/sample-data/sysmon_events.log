@@ -1,0 +1,19 @@
+EventID: 1
+UtcTime: 2026-10-30 10:40:12.331
+Computer: WS-FIN-07
+User: CORP\alice
+ParentImage: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+ParentCommandLine: "C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE" "C:\Users\alice\Downloads\Invoice_Oct.docm"
+Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+CommandLine: powershell.exe -nop -w hidden -enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAHMAeQBuAHQAaABlAHQAaQBjAC0AcwBhAG0AcABsAGUAJwA=
+CurrentDirectory: C:\Users\alice\Downloads\
+
+EventID: 1
+UtcTime: 2026-10-30 12:31:40.120
+Computer: WS-FIN-03
+User: CORP\jsmith
+ParentImage: C:\Windows\explorer.exe
+ParentCommandLine: C:\Windows\Explorer.EXE
+Image: C:\Program Files\Google\Chrome\Application\chrome.exe
+CommandLine: "C:\Program Files\Google\Chrome\Application\chrome.exe" --profile-directory=Default
+CurrentDirectory: C:\Program Files\Google\Chrome\Application\

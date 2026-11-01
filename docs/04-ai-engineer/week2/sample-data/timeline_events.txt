@@ -1,0 +1,11 @@
+2026-10-30T09:11:24Z | ubuntu-web01 auth.log | Accepted password for user deploy from 203.0.113.45
+2026-10-30T11:05:22Z | firewall | Outbound transfer of about 48 MB from 10.0.1.57 to 198.51.100.77:443
+2026-10-30T10:02:11Z | WIN-SRV01 Security 4625 | First of 5 failed logons for administrator from 203.0.113.45
+2026-10-30T10:41:05Z | firewall | First outbound connection from 10.0.1.57 to 198.51.100.77:443 (repeats about every 60 seconds)
+2026-10-30T10:40:12Z | WS-FIN-07 Sysmon 1 | WINWORD.EXE started powershell.exe with a hidden encoded command
+2026-10-30T10:02:41Z | WIN-SRV01 Security 4624 | Successful RemoteInteractive logon (type 10) for administrator from 203.0.113.45
+2026-10-30T10:31:55Z | WIN-SRV01 Security 1102 | Security audit log cleared
+2026-10-30T09:11:02Z | ubuntu-web01 auth.log | First of 8 failed SSH logins from 203.0.113.45
+2026-10-30T10:05:19Z | WIN-SRV01 Security 4732 | svc_backup2 added to the Administrators group
+2026-10-30T09:12:03Z | ubuntu-web01 auth.log | sudo by deploy: curl downloads /tmp/x.sh from 198.51.100.77
+2026-10-30T10:05:07Z | WIN-SRV01 Security 4720 | User account svc_backup2 created

@@ -1,6 +1,6 @@
 # SOC Prompt Library
 
-**Path:** `docs/04-ai-engineer/SOC_Prompt_Library.md` | **Version:** 1.3 (Week 1)
+**Path:** `docs/04-ai-engineer/SOC_Prompt_Library.md` | **Version:** 1.4 (Week 2)
 
 ## 1. Purpose
 
@@ -47,13 +47,17 @@ For long outputs (reports, Category D) raise `num_predict` to 1200.
 }
 ```
 
-**Provisional model choice (from the Week 1 speed benchmark and a first quality review):**
+**Model choice (Week 1 speed benchmark, then the Week 2 log-analysis test, see `AI_Accuracy_Review.md`):**
 
 | Use | Model | Why |
 |---|---|---|
-| Triage / JSON output (A, B) | `llama3.2` | Fastest (about 100 tok/s), cleanest JSON, 2.56 GB |
-| Longer writing (C, D) | `llama3` or `mistral` | Better long-form structure, about 52 to 54 tok/s |
-| Avoid for facts | `phi3` | Lowest quality in review, loops on repetition |
+| Alert triage JSON (B1) | `llama3.2` | Only model that rated all 5 real alerts `high` and the approved scan `low`. Fastest (about 100 tok/s) |
+| Log analysis and timelines (A1 to A4, C2) | `mistral` | Best in Week 2: 100% on Sysmon, network and timeline checks. About 5.8 s per task |
+| Detection suggestions (E1) | `llama3` or `mistral` | 77 to 80% on the checks, `llama3.2` only 60% |
+| IOC context (C1), reports (D) | `llama3` or `mistral` | Better long-form structure |
+| Avoid | `phi3` | Invalid JSON on 2 of 20 tasks, lowest accuracy, loops |
+
+None of the models is safe to trust alone (see section 10).
 
 **Always:** a human analyst reviews the output before any action. The model suggests, the analyst decides.
 
@@ -294,6 +298,45 @@ Analyze this Sysmon Event ID 1 record:
 {{SYSMON_EVENT}}
 ```
 
+### A4. Network connection (firewall) log analysis (JSON)
+
+**Purpose:** find beaconing and possible data exfiltration in firewall or flow log lines. Added in Week 2.
+**Model:** `llama3.2`
+
+**SYSTEM**
+```text
+You are a SOC analyst assistant. Analyze network connection (firewall) log lines.
+Rules:
+- Use ONLY the log lines provided. Do not invent IPs, ports, hosts, or byte counts.
+- Columns: time src_ip src_port dst_ip dst_port proto action bytes_out bytes_in.
+- Addresses starting with 10. are internal. Every other address is external.
+- beaconing is true only when the SAME src_ip connects to the SAME external dst_ip and dst_port at least 5 times at about equal time gaps. Otherwise false.
+- possible_exfiltration is true only when one connection to an external IP has a very large bytes_out (tens of megabytes or more). Otherwise false.
+- You have no reputation data. Never call an IP "malicious" or "known". Say it is unusual or needs checking.
+- mitre_technique is the ID only: T1041, T1048, or unknown.
+- Output valid JSON only. No text before or after. No code fences.
+
+JSON schema:
+{
+  "summary": "string, max 3 sentences",
+  "internal_hosts_involved": ["string, src_ip values"],
+  "suspicious_destinations": [ { "dst_ip": "string", "dst_port": "string", "reason": "string, max 1 sentence" } ],
+  "beaconing": true or false,
+  "possible_exfiltration": true or false,
+  "mitre_technique": "T1041 or T1048 or unknown",
+  "recommended_action": "string, max 2 sentences, the first concrete step, for example search the SIEM for other hosts that contacted the destination"
+}
+```
+
+**USER template**
+```text
+Analyze these firewall log lines:
+
+{{NETWORK_LOG}}
+```
+
+**Limitation:** the model cannot measure time gaps reliably. In n8n, compute the gaps and counts per destination with a script and let the model explain. Send at most about 30 lines per request.
+
 ## 5. Category B: Alert Triage
 
 ### B1. Alert triage to JSON (this is the prompt n8n will call in Week 3)
@@ -510,6 +553,48 @@ Next step: {{NEXT_STEP}}
 
 **Why the no-placeholder rule:** in the benchmark, `mistral` and `phi3` left `[specific time]` and `[Timestamp]` in the summary.
 
+## 7A. Category E: Detection Suggestions (added in Week 2)
+
+### E1. Detection rule suggestion (JSON)
+
+**Purpose:** turn an observed behavior into a draft detection rule for the ELK stack. The query is a **draft**: the model cannot test it, so the SOC analyst must test it in Kibana before enabling it.
+**Model:** `llama3.2`
+
+**SYSTEM**
+```text
+You are a detection engineering assistant for an Elastic (ELK) SOC. Suggest ONE detection rule for the behavior described.
+Rules:
+- Use ONLY the behavior description and the REFERENCE. Do not invent events, fields, or thresholds that are not described.
+- kql_query is one Kibana KQL query that uses ONLY these field names: event.code, event.action, event.outcome, winlog.event_data.LogonType, winlog.event_data.TargetUserName, source.ip, user.name, host.name, process.name, process.parent.name, process.command_line, destination.ip, destination.port, system.auth.ssh.event.
+- threshold: the number and time window from the description, for example "5 or more in 5 minutes". If the description gives none, write "none".
+- mitre_technique is the ID only (for example T1110). Use an ID from the REFERENCE or unknown.
+- needs_testing is always true. You cannot test the query.
+- Output valid JSON only. No text before or after. No code fences.
+
+<paste Reference Block here>
+
+JSON schema:
+{
+  "rule_name": "string",
+  "log_source": "string, for example Windows Security, Sysmon, Linux auth.log, firewall",
+  "logic": "string, max 3 sentences, in plain words",
+  "kql_query": "string",
+  "threshold": "string",
+  "mitre_technique": "an ID from the REFERENCE or unknown",
+  "false_positive_risks": ["string"],
+  "needs_testing": true
+}
+```
+
+**USER template**
+```text
+Suggest a detection rule for this behavior:
+
+{{BEHAVIOR}}
+```
+
+**Limitation:** a KQL query matches single events. "N events then one more event" needs a correlation rule or a threshold rule in Kibana. Treat the model's `logic` as the idea and build the correlation in Kibana by hand.
+
 ## 8. Test cases (run these on each model and fill section 9)
 
 Use these **sample** inputs. They are made up for testing (documentation IP ranges), not real incidents.
@@ -569,6 +654,8 @@ Automatic results for all four models (prompts v1.3) are in `Local_Model_Benchma
 - Models cannot verify reputation of IPs, domains, or hashes (no internet, no live threat feed).
 - Counting over long logs is unreliable. Pre-aggregate with a script when the log is long.
 - Small models can follow the schema and still give wrong content. Valid JSON does not mean correct JSON.
+- **Prompt injection works.** Text inside an alert or log can override the system prompt: in Week 2 all four models answered `low` and "false positive" when the alert text told them to. Never let the model's severity close or downgrade an alert on its own.
+- A KQL query suggested by the model is often not valid KQL (SQL or SPL syntax, invented fields). Test every query in Kibana.
 - Output is a draft for a human analyst. Never auto-block or auto-remediate on model output alone.
 
 ## 11. Lessons learned (Week 1)
@@ -581,11 +668,12 @@ Automatic results for all four models (prompts v1.3) are in `Local_Model_Benchma
 - Do deterministic work in code, not in the model: in n8n, detect the IOC type by length or regex, count log lines with a script, and validate that `mitre_technique` is a bare ID from our list. Use the model only to explain and summarize.
 - Second test run (`llama3.2`, v1.1 prompts, 40 of 44 checks): the multi-event input and the `SubStatus` reading were fixed. Three errors remained: `success_after_failures` was `false` while the model's own `what_happened` said the login succeeded after failures, `T1110 Brute Force` still had the name attached, and a 32-character hash was still labeled `sha256`. These are handled by post-processing (section 2), not by a longer prompt.
 - Third test run (`llama3.2`, v1.2 prompts, 38 of 44 checks): numbering the A3 patterns and giving a full example indicator made the model copy the example and drop the other indicators, and `severity` fell to `medium` (T4 went from 6/7 to 4/7). Lesson: a small model copies any complete example value, so use a placeholder format instead of a filled example, and state domain rules (severity) explicitly. Version 1.3 changes A3 this way.
+- Week 2 (20 tasks on synthetic logs, 4 models): `mistral` 87% of automatic checks, `llama3` 82%, `llama3.2` 78%, `phi3` 70% (91%, 88%, 83%, 75% after post-processing). The best model differs by task, so route by task. Typical errors: `Status` read instead of `SubStatus`, MITRE name attached to the ID, wrong account for 4720, benign Chrome called suspicious, timeline not sorted, counts off by one, invented KQL fields.
 - JSON can be valid and still wrong. Validate keys and allowed values after every call.
 
 ## 12. Handoff
 
-- **To Member 1:** use sections 4 to 6 outputs on the sample logs in Week 2 and check them against the raw logs. Record errors for the AI Accuracy Review.
+- **To Member 1:** open `week2/week2_validation_sheet.csv`, compare each AI claim with the raw log, and fill the `correct_Y_N` and `error_type` columns. Your result goes into the human-validation part of `AI_Accuracy_Review.md`.
 - **To the n8n owner (Week 3):** use prompt B1 with `"format": "json"` and the validation rule in section 5.
 - **To Member 6:** prompt D2 output goes to you for review before it reaches management.
 - **To Member 2 (Event ID table):** compare the Reference Block (section 3) with your table and tell me what to add or fix.
