@@ -97,7 +97,7 @@ Response time per question (seconds). Q1 includes model loading.
 
 ### 6.2 Answer quality, observed errors
 
-These are facts checked against the saved answers in `benchmark_results.csv`. The 1 to 5 score is still to be filled by Member 4 after reading the answers.
+These are facts checked against the saved answers in `benchmark_results.csv`. The scores in the next table use the same observations.
 
 | Q | Observation |
 |---|---|
@@ -112,16 +112,25 @@ These are facts checked against the saved answers in `benchmark_results.csv`. Th
 | Q9 | `llama3.2` suggested scanning the external IP with Nmap and contacting its owner (not safe practice). `mistral` gave 10 steps but no step to isolate the workstation. `llama3` and `phi3` were cut at the cap |
 | Q10 | `llama3` and `llama3.2`: three clean sentences. `mistral`: four sentences and a `[specific time]` placeholder. `phi3`: `[Timestamp]` placeholders |
 
-**Quality score (1 to 5), to fill in:**
+**Quality score (1 to 5) per question** (also saved in the `quality_1_to_5` column of `benchmark_results.csv`):
 
-| Model | Score | Short note |
-|---|---|---|
-| `llama3` | | |
-| `mistral` | | |
-| `phi3` | | |
-| `llama3.2` | | |
+| Q | `llama3` | `mistral` | `phi3` | `llama3.2` |
+|---|---|---|---|---|
+| Q1 | 1 | 1 | 1 | 1 |
+| Q2 | 5 | 1 | 1 | 5 |
+| Q3 | 4 | 3 | 1 | 3 |
+| Q4 | 4 | 4 | 3 | 3 |
+| Q5 | 1 | 5 | 1 | 1 |
+| Q6 | 2 | 4 | 3 | 3 |
+| Q7 | 3 | 2 | 4 | 5 |
+| Q8 | 4 | 3 | 2 | 3 |
+| Q9 | 3 | 4 | 3 | 2 |
+| Q10 | 5 | 3 | 3 | 5 |
+| **Average** | **3.2** | **3.0** | **2.2** | **3.1** |
 
 Scoring guide: 5 = technically correct and complete. 3 = correct but incomplete, or small errors. 1 = wrong or invented.
+
+The top three models are close (3.0 to 3.2). With 10 questions this difference is not meaningful, so the choice between them rests on speed and on how well each one follows a structured format. `phi3` is clearly lower. Scores are one reviewer's judgement, and a second reviewer can re-score the column.
 
 ### 6.3 Prompt library tests (`prompt_test.py`, prompts v1.3, run on 2026-10-30)
 
@@ -159,7 +168,7 @@ The offline test was run with `llama3.2` only: with the network disconnected it 
 
 ## 8. Handoff
 
-**Provisional recommendation (confirm after the quality scores are filled):**
+**Recommendation (quality is close for the top three, so speed and structured output decide):**
 
 | Use | Model | Reason |
 |---|---|---|
@@ -170,4 +179,4 @@ The offline test was run with `llama3.2` only: with the network disconnected it 
 
 - **To Member 1:** in Week 2 please validate the model outputs against the raw logs. Common errors to look for are listed in section 6.2.
 - **To the n8n owner (Member 3):** use `llama3.2` with prompt B1, `"format": "json"`, and the validation and post-processing rules in the prompt library.
-- **I need from the team:** the quality scores are my job. Tell me if you want a second reviewer for them.
+- **To the team:** the quality scores are one reviewer's judgement. A second member can re-score the `quality_1_to_5` column, and any change should be committed with the CSV.

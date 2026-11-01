@@ -1,6 +1,6 @@
 # AI Lab Setup Guide
 
-**Path:** `docs/04-ai-engineer/AI_Lab_Setup_Guide.md` | **Version:** 1.0 (Week 1)
+**Path:** `docs/04-ai/AI_Lab_Setup_Guide.md` | **Version:** 1.0 (Week 1)
 
 ## 1. Purpose
 
@@ -170,7 +170,7 @@ Allow only the n8n machine in the firewall rule, not the whole network. Restart 
 
 ## 4. Configs and screenshots
 
-Screenshots to add as evidence (save them in `docs/04-ai-engineer/screenshots/`):
+Screenshots to add as evidence (save them in `docs/04-ai/screenshots/`):
 
 - [ ] Task Manager, Performance: RAM and the NVIDIA GPU
 - [ ] `ollama list` showing the four models
@@ -223,4 +223,4 @@ Ollama chose a default context window of 4096 tokens for this 8 GB GPU (shown in
 - **To the n8n owner (Member 3):** the call format is in section 3.6. Whether Ollama must listen on `0.0.0.0` depends on where n8n runs. Tell me which, and I will do section 3.8.
 - **To Member 1:** in Week 2 I send AI outputs for you to check against the raw logs. Please send sample Windows, Linux, and network logs.
 - **To Member 2:** please compare the Event ID table in `SOC_Prompt_Library.md` (section 3) with yours.
-- **I need from the team:** where n8n will run, and the GitHub repo address for `docs/04-ai-engineer`.
+- **I need from the team:** where n8n will run, and the GitHub repo address for `docs/04-ai`.

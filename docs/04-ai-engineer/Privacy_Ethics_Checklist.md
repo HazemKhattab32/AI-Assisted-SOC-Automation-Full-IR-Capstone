@@ -1,6 +1,6 @@
 # Privacy and Ethics Checklist (AI in the SOC)
 
-**Path:** `docs/04-ai-engineer/Privacy_Ethics_Checklist.md` | **Version:** 1.0 (Week 1)
+**Path:** `docs/04-ai/Privacy_Ethics_Checklist.md` | **Version:** 1.0 (Week 1)
 
 Status key: **[x]** done and verified, **[ ]** not done yet, **[~]** partly done or not fully verified.
 
@@ -77,7 +77,7 @@ See `AI_Lab_Setup_Guide.md` for the setup.
 
 ## 4. Configs and screenshots
 
-Screenshots to add in `docs/04-ai-engineer/screenshots/`:
+Screenshots to add in `docs/04-ai/screenshots/`:
 
 - [ ] Offline test: network disconnected, `curl.exe` timeout, and the model answering
 - [ ] `server.log` line with `OLLAMA_NO_CLOUD:true`

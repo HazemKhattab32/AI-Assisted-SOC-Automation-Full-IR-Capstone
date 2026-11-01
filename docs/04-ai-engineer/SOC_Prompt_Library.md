@@ -548,7 +548,9 @@ Must say: 3 failed, 1 successful, success after failures = true, MITRE T1110.
 
 **Checks for every run:** valid JSON (where required), correct Event ID meaning, no invented facts, no repetition loop, response time recorded.
 
-## 9. Test Results (to fill after running)
+## 9. Test Results
+
+Automatic results for all four models (prompts v1.3) are in `Local_Model_Benchmark.md`, section 6.3. The raw answers are in `soc-prompts/prompt_test_results.csv`. The table below is for a manual review of the answers.
 
 | Test | Prompt | Model | Valid JSON | Facts correct | No invention | Time (s) | Score 1-5 | Notes |
 |---|---|---|---|---|---|---|---|---|
