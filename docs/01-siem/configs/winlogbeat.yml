@@ -1,0 +1,24 @@
+winlogbeat.event_logs:
+  - name: Application
+    ignore_older: 72h
+  - name: System
+  - name: Security
+  - name: Microsoft-Windows-Sysmon/Operational
+
+setup.template.settings:
+  index.number_of_shards: 1
+
+setup.kibana:
+  host: "ELK_IP:5601"
+  username: "elastic"
+  password: "YOUR_PASSWORD"
+
+output.elasticsearch:
+  hosts: ["http://ELK_IP:9200"]
+  username: "elastic"
+  password: "YOUR_PASSWORD"
+  pipeline: "winlogbeat-%{[agent.version]}-routing"
+
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
