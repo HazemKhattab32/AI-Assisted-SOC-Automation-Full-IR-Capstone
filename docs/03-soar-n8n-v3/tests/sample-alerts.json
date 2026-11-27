@@ -1,0 +1,48 @@
+[
+  {
+    "alert_id": "test-brute-001",
+    "rule_name": "Brute Force - Windows 4625 Threshold",
+    "rule_id": "rule-brute-force",
+    "severity": "high",
+    "timestamp": "2026-11-19T20:00:00Z",
+    "host": {"name": "win-victim", "ip": "192.0.2.20"},
+    "user": {"name": "lab-user"},
+    "source": {"ip": "198.51.100.23"},
+    "event": {"code": "4625", "category": "authentication"},
+    "kibana_url": "http://elk-lab:5601/app/security/alerts"
+  },
+  {
+    "alert_id": "test-phish-001",
+    "rule_name": "Phishing - Suspicious Attachment or Link",
+    "rule_id": "rule-phishing",
+    "severity": "medium",
+    "timestamp": "2026-11-19T20:01:00Z",
+    "host": {"name": "win-victim", "ip": "192.0.2.20"},
+    "user": {"name": "lab-user"},
+    "source": {"url": "https://example.invalid/login", "domain": "example.invalid"},
+    "file": {"name": "invoice-test.docm", "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    "event": {"category": "phishing"}
+  },
+  {
+    "alert_id": "test-malware-001",
+    "rule_name": "Malware - Suspicious Process and File Creation",
+    "rule_id": "rule-malware",
+    "severity": "high",
+    "timestamp": "2026-11-19T20:02:00Z",
+    "host": {"name": "win-victim", "ip": "192.0.2.20"},
+    "user": {"name": "lab-user"},
+    "file": {"name": "sample.exe", "path": "C:\\Users\\lab-user\\AppData\\Local\\Temp\\sample.exe", "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "event": {"category": "process", "code": "1"}
+  },
+  {
+    "alert_id": "test-exfil-001",
+    "rule_name": "Data Exfiltration - Large Outbound Transfer",
+    "rule_id": "rule-exfiltration",
+    "severity": "critical",
+    "timestamp": "2026-11-19T20:03:00Z",
+    "host": {"name": "linux-dvwa", "ip": "192.0.2.30"},
+    "user": {"name": "lab-user"},
+    "destination": {"ip": "203.0.113.77", "domain": "sink.example.invalid", "bytes_out": 52428800},
+    "event": {"category": "network"}
+  }
+]

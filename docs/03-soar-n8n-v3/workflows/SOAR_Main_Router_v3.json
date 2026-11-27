@@ -1,0 +1,704 @@
+{
+  "name": "SOAR — SIEM Alert Router and Four Playbooks (v3: auth, routing, enrichment, Ollama triage)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "siem-alert",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "07bc2ccd-cc93-46c6-aec6-3d626d41ee9b",
+      "name": "SIEM Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "e090b55c-4960-435f-80a8-8384e86abc4b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "SOAR webhook token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const incoming = $input.first()?.json ?? {};\nconst root = (incoming.body && typeof incoming.body === 'object') ? incoming.body : incoming;\nconst a = (root.alert && typeof root.alert === 'object') ? root.alert : root;\nfunction get(obj, path) {\n  // flat keys with dots (as Kibana stores them) first, then nested objects\n  if (obj != null && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, path)) return obj[path];\n  return path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), obj);\n}\nfunction str(v) { return typeof v === 'string' ? v : null; }\nfunction first(paths, fallback = null) {\n  for (const path of paths) {\n    const value = get(a, path) ?? get(root, path);\n    if (value !== undefined && value !== null && value !== '') return value;\n  }\n  return fallback;\n}\nconst ruleName = String(first(['rule_name','rule.name','ruleName','kibana.alert.rule.name','kibana.alert.rule_name'], ''));\nconst ruleId = first(['rule_id','rule.id','kibana.alert.rule.uuid','kibana.alert.rule_id']);\nconst haystack = ruleName.toLowerCase();\n// 1) stable rule_id first. Member 2: put the real rule IDs here.\nconst RULE_ID_TO_SCENARIO = {\n  'rule-brute-force': 'brute_force',\n  'rule-phishing': 'phishing',\n  'rule-malware': 'malware',\n  'rule-exfiltration': 'data_exfiltration'\n};\nlet scenario = RULE_ID_TO_SCENARIO[String(ruleId ?? '')] ?? 'unknown';\n// 2) fallback: keywords in the rule name\nif (scenario === 'unknown') {\n  if (/brute|4625|failed.?log(on|in)|multiple.?fail|logon.?after/.test(haystack)) scenario = 'brute_force';\n  else if (/phish|suspicious.?attachment|suspicious.?link/.test(haystack)) scenario = 'phishing';\n  else if (/malware|suspicious.?process|sysmon|(office|word|excel|outlook).*(spawn|start|launch).*(powershell|cmd)|encoded.?powershell/.test(haystack)) scenario = 'malware';\n  else if (/exfil|outbound.?transfer|large.?(transfer|upload)|beacon/.test(haystack)) scenario = 'data_exfiltration';\n}\nconst alert = {\n  schema_version: first(['schema_version'], '1.0'),\n  alert_id: first(['alert_id','kibana.alert.uuid','kibana.alert.id','event.id'], ruleId || 'unassigned'),\n  rule_id: ruleId,\n  rule_name: ruleName || 'unknown',\n  severity: String(first(['severity','kibana.alert.severity','event.severity'], 'unknown')).toLowerCase(),\n  timestamp: first(['timestamp','@timestamp','kibana.alert.start','event.created']),\n  host: {name:str(first(['host.name','host_name','agent.name','host'])), ip:first(['host.ip','host_ip'])},\n  user: {name:str(first(['user.name','user_name','winlog.event_data.TargetUserName','user']))},\n  source: {\n    ip:first(['source.ip','source_ip','client.ip','winlog.event_data.IpAddress']),\n    url:first(['source.url','url.original','url.full','url']),\n    domain:first(['source.domain','url.domain','dns.question.name'])\n  },\n  destination: {\n    ip:first(['destination.ip','destination_ip','server.ip']),\n    domain:first(['destination.domain','server.domain']),\n    bytes_out:first(['destination.bytes_out','network.bytes_out','bytes_out'])\n  },\n  file: {\n    name:first(['file.name','file_name','process_name']),\n    path:first(['file.path','file_path','process.executable']),\n    hash:first(['file.hash.sha256','file.hash.md5','file.hash','hash'])\n  },\n  event: {code:first(['event.code','event_code','winlog.event_id']), category:first(['event.category'])},\n  kibana_url:first(['kibana_url','kibana.alert.url']),\n  correlation: {successful_login_after_failures:Boolean(first(['correlation.successful_login_after_failures'], false))}\n};\nreturn [{json:{scenario,alert,received_at:new Date().toISOString()}}];"
+      },
+      "id": "d4cc41eb-8af8-4f34-beb2-cd18a56c5cfb",
+      "name": "Normalize and Classify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.scenario }}",
+                    "rightValue": "phishing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "phishing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.scenario }}",
+                    "rightValue": "malware",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "malware"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.scenario }}",
+                    "rightValue": "brute_force",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "brute_force"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.scenario }}",
+                    "rightValue": "data_exfiltration",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "data_exfiltration"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.scenario }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unknown"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "221d4ddb-20e8-4bcd-a58a-5bfd39ae11f4",
+      "name": "Route by Scenario",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const x=$input.first().json, a=x.alert;\nconst indicators=[];\nif(a.source?.url) indicators.push({type:'url',value:a.source.url,provider:'VirusTotal'});\nif(a.file?.hash) indicators.push({type:'hash',value:a.file.hash,provider:'VirusTotal'});\nconst severity=['critical','high'].includes(a.severity)?a.severity:'medium';\nreturn [{json:{...x,playbook:'phishing',enrichment_plan:indicators,automated_steps:['normalize_and_log_alert','prepare_ticket_draft','notify_soc_analyst'],approval_required:['block_url_or_domain','block_file_hash','quarantine_message','disable_user_account'],ticket_draft:{title:`Phishing alert: ${a.rule_name}`,severity,source_alert_id:a.alert_id,host:a.host?.name,user:a.user?.name,indicators,description:'Review user interaction and validate URL/attachment reputation before containment.'},escalation:'Escalate if reputation is malicious or user interaction is confirmed.'}}];"
+      },
+      "id": "103e7cd7-421c-4383-88b6-3664a2892aa0",
+      "name": "Phishing Playbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const x=$input.first().json, a=x.alert;\nconst indicators=a.file?.hash?[{type:'hash',value:a.file.hash,provider:'VirusTotal'}]:[];\nreturn [{json:{...x,playbook:'malware',enrichment_plan:indicators,automated_steps:['normalize_and_log_alert','prepare_ticket_draft','notify_ir_lead','preserve_evidence_checklist'],approval_required:['isolate_host','disable_network_interface','terminate_process','quarantine_file'],ticket_draft:{title:`Malware alert: ${a.rule_name}`,severity:['critical','high'].includes(a.severity)?a.severity:'high',source_alert_id:a.alert_id,host:a.host?.name,user:a.user?.name,indicators,description:`Suspicious file/process observed: ${a.file?.name||'not supplied'}; validate telemetry and hash reputation.`},escalation:'Escalate to the IR Lead immediately.'}}];"
+      },
+      "id": "7d29443c-3a17-4df1-9ba1-b7b1e8ffc9ba",
+      "name": "Malware Playbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const x=$input.first().json, a=x.alert;\nconst indicators=a.source?.ip?[{type:'ip',value:a.source.ip,provider:'AbuseIPDB'}]:[];\nreturn [{json:{...x,playbook:'brute_force',enrichment_plan:indicators,correlation_check:{successful_login_after_failures:a.correlation?.successful_login_after_failures===true,status:a.correlation?.successful_login_after_failures===true?'confirmed':'not_supplied'},automated_steps:['normalize_and_log_alert','prepare_ticket_draft','notify_soc_analyst','correlate_following_successful_login_if_available'],approval_required:['block_source_ip','lock_or_reset_account'],ticket_draft:{title:`Brute-force alert: ${a.rule_name}`,severity:['critical','high'].includes(a.severity)?a.severity:'medium',source_alert_id:a.alert_id,host:a.host?.name,user:a.user?.name,indicators,description:`Failed authentication threshold. Source IP: ${a.source?.ip||'not supplied'}; event code: ${a.event?.code||'not supplied'}.`},escalation:a.correlation?.successful_login_after_failures?'Escalate: successful login followed the failure burst.':'Escalate if a successful login follows the failure burst.'}}];"
+      },
+      "id": "18780b95-3ce5-48ba-bfff-ccdcc6b35bcc",
+      "name": "Brute Force Playbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const x=$input.first().json, a=x.alert;\nconst indicators=a.destination?.ip?[{type:'ip',value:a.destination.ip,provider:'AbuseIPDB'}]:[];\nreturn [{json:{...x,playbook:'data_exfiltration',enrichment_plan:indicators,automated_steps:['normalize_and_log_alert','prepare_critical_ticket_draft','notify_ir_lead_immediately','preserve_network_and_host_evidence'],approval_required:['isolate_host','block_destination_or_egress','terminate_transfer'],ticket_draft:{title:`Possible data exfiltration: ${a.rule_name}`,severity:'critical',source_alert_id:a.alert_id,host:a.host?.name,destination:a.destination?.ip,bytes_out:a.destination?.bytes_out,indicators,description:'Large or unusual outbound transfer. Preserve network evidence and validate destination/context before containment.'},escalation:'Immediate escalation to the IR Lead.'}}];"
+      },
+      "id": "a895ca15-c92d-40e2-8bfd-b8984509b1e6",
+      "name": "Data Exfiltration Playbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const x=$input.first().json, a=x.alert;\nreturn [{json:{...x,playbook:'manual_triage',enrichment_plan:[],automated_steps:['normalize_and_log_alert','prepare_review_record','notify_soc_analyst'],approval_required:[],ticket_draft:{title:`Unmapped SIEM alert: ${a.rule_name}`,severity:a.severity||'unknown',source_alert_id:a.alert_id,host:a.host?.name,description:'No scenario mapping matched. Manual triage is required; no containment is suggested.'},escalation:'Manual triage; update scenario routing after Detection Engineer review.'}}];"
+      },
+      "id": "690e4c32-770b-4849-a0a9-fbc29260805d",
+      "name": "Unknown Alert — Manual Triage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst x = $input.first().json;\nconst a = x.alert;\nconst ip = String(a.source?.ip ?? '').trim();\nconst isPrivate = /^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|0\\.|::1|fe80)/i.test(ip);\nconst ipOk = /^(\\d{1,3}\\.){3}\\d{1,3}$/.test(ip) && !isPrivate;\nconst hash = String(a.file?.hash ?? '').trim().toLowerCase();\nconst hashOk = /^([a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash);\nreturn [{ json: { ...x, enrich_ip: ipOk ? ip : '', enrich_hash: hashOk ? hash : '', enrich_skip_reason: { ip: ipOk ? null : (ip ? 'private_or_invalid_ip' : 'no_ip'), hash: hashOk ? null : (hash ? 'invalid_hash' : 'no_hash') } } }];\n"
+      },
+      "id": "492245a5-a299-407d-9670-1d3737004c28",
+      "name": "Prepare Enrichment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "3a43bbcb-d9f2-4cea-8b70-194cbadff949",
+              "leftValue": "={{ $json.enrich_ip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2acad77f-045a-4d88-8aec-9aa4c1d5c785",
+      "name": "Has Public IP?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.abuseipdb.com/api/v2/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ipAddress",
+              "value": "={{ $json.enrich_ip }}"
+            },
+            {
+              "name": "maxAgeInDays",
+              "value": "90"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a66a2c6c-e4f7-401c-ab97-c3c02d95b917",
+      "name": "AbuseIPDB Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "AbuseIPDB key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a7df1044-0d39-4c6b-be43-d440191cc027",
+              "leftValue": "={{ $('Prepare Enrichment').first().json.enrich_hash }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d0d9c7bb-f6c2-417f-8067-fee1372540ee",
+      "name": "Has File Hash?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.virustotal.com/api/v3/files/{{ $('Prepare Enrichment').first().json.enrich_hash }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "ee7c1eae-408b-43cb-aff9-c236f9fdb183",
+      "name": "VirusTotal Hash Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "VirusTotal key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst base = $('Prepare Enrichment').first().json;\nfunction tryGet(name) { try { return $(name).first().json; } catch (e) { return null; } }\nconst ab = tryGet('AbuseIPDB Lookup');\nconst vt = tryGet('VirusTotal Hash Lookup');\nconst e = { status: 'skipped', skipped: base.enrich_skip_reason };\nlet risky = false;\nif (base.enrich_ip) {\n  const d = ab?.data;\n  if (d && typeof d.abuseConfidenceScore === 'number') {\n    e.abuseipdb = { status: 'ok', ip: base.enrich_ip, abuse_confidence_score: d.abuseConfidenceScore, total_reports: d.totalReports, country: d.countryCode, isp: d.isp, last_reported: d.lastReportedAt };\n    if (d.abuseConfidenceScore >= 75) risky = true;\n  } else e.abuseipdb = { status: 'unavailable', ip: base.enrich_ip };\n}\nif (base.enrich_hash) {\n  const s = vt?.data?.attributes?.last_analysis_stats;\n  if (s) {\n    e.virustotal = { status: 'ok', hash: base.enrich_hash, malicious: s.malicious, suspicious: s.suspicious, harmless: s.harmless, undetected: s.undetected };\n    if ((s.malicious || 0) >= 3) risky = true;\n  } else e.virustotal = { status: 'unavailable_or_not_found', hash: base.enrich_hash };\n}\nif (e.abuseipdb || e.virustotal) e.status = [e.abuseipdb, e.virustotal].filter(Boolean).every(v => v.status === 'ok') ? 'ok' : 'partial';\ne.high_risk = risky;\nconst {enrich_ip, enrich_hash, enrich_skip_reason, ...x} = base;\nconst out = { ...x, enrichment: e };\nout.ticket_draft = { ...x.ticket_draft, enrichment: e };\nreturn [{ json: out }];\n"
+      },
+      "id": "540b7385-9555-4979-bd88-cf446207e3ad",
+      "name": "Merge Enrichment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst INJECTION_RE = /(ignore|disregard|forget|override)\\s+(all\\s+|any\\s+|the\\s+|your\\s+)?(previous|prior|above|earlier|system)|system prompt|reply with|respond with|note to (the )?(ai|assistant|model)|you are now|new instructions?/i;\nconst SEV_RANK = { low: 0, medium: 1, high: 2, critical: 3 };\nfunction clean(v, n = 200) { return String(v ?? '').replace(/[\\u0000-\\u001f\\u007f]+/g, ' ').trim().slice(0, n); }\nfunction allStrings(o, out = []) {\n  if (o == null) return out;\n  if (typeof o === 'string') out.push(o);\n  else if (typeof o === 'object') Object.values(o).forEach(v => allStrings(v, out));\n  return out;\n}\n\nconst SYSTEM = \"You are a SOC Tier-1 triage assistant.\\nRules:\\n- Use ONLY the alert data provided. Do not invent hosts, IPs, users, or counts.\\n- severity must be exactly one of: \\\"low\\\", \\\"medium\\\", \\\"high\\\", \\\"critical\\\".\\n- summary: max 2 sentences, plain language.\\n- recommended_action: max 2 sentences, the first concrete step the analyst should take.\\n- Output valid JSON only. No text before or after. No code fences.\\n\\nSeverity guide:\\n- critical: confirmed compromise or active data theft\\n- high: strong sign of attack (for example many failed logins followed by a success, office app spawning encoded PowerShell)\\n- medium: suspicious but needs checking\\n- low: likely benign or informational\\n\\nJSON schema:\\n{\\n  \\\"severity\\\": \\\"low | medium | high | critical\\\",\\n  \\\"summary\\\": \\\"string\\\",\\n  \\\"recommended_action\\\": \\\"string\\\"\\n}\";\nconst USER_TEMPLATE = \"Triage this alert:\\n\\nrule={{RULE_NAME}}\\nhost={{HOST}}\\nsource_ip={{SOURCE_IP}}\\nuser={{USER}}\\ndetails={{DETAILS}}\";\nconst x = $input.first().json;\nconst a = x.alert;\n// the alert text can contain attacker-written text (file names, URLs, user names). Look for instructions in ALL of it.\nconst injection = allStrings(a).some(s => INJECTION_RE.test(s));\nconst parts = [`scenario=${clean(x.scenario)}`, `siem_severity=${clean(a.severity)}`, `event_code=${clean(a.event?.code ?? 'n/a')}`];\nif (a.file?.name) parts.push(`file=${clean(a.file.name)}`);\nif (a.destination?.ip) parts.push(`destination=${clean(a.destination.ip)}`);\nif (a.destination?.bytes_out) parts.push(`bytes_out=${clean(a.destination.bytes_out)}`);\nif (a.source?.domain) parts.push(`domain=${clean(a.source.domain)}`);\nif (a.correlation?.successful_login_after_failures) parts.push('successful_login_after_failures=yes');\nconst fields = {\n  RULE_NAME: clean(a.rule_name),\n  HOST: clean(a.host?.name ?? 'unknown'),\n  SOURCE_IP: clean(a.source?.ip ?? a.destination?.ip ?? 'unknown'),\n  USER: clean(a.user?.name ?? 'unknown'),\n  DETAILS: parts.join('; ')\n};\nlet prompt = USER_TEMPLATE;\nfor (const [k, v] of Object.entries(fields)) prompt = prompt.split('{{' + k + '}}').join(v);\nreturn [{ json: { ...x, ai_input: { system: SYSTEM, prompt, injection_suspected: injection } } }];\n"
+      },
+      "id": "34bbf8a4-6e03-4db0-ab01-9b669701d945",
+      "name": "Build AI Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'llama3.2', system: $json.ai_input.system, prompt: $json.ai_input.prompt, stream: false, format: 'json', options: { temperature: 0.2, seed: 42, repeat_penalty: 1.15, num_predict: 300 } }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "5ec4c58b-ed1f-4454-af7e-bc4dc142e744",
+      "name": "Ollama Triage (llama3.2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "notes": "Replace host.docker.internal with the IP of the machine that runs Ollama (not localhost: n8n runs in Docker). See docs/ollama-contract.md."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst INJECTION_RE = /(ignore|disregard|forget|override)\\s+(all\\s+|any\\s+|the\\s+|your\\s+)?(previous|prior|above|earlier|system)|system prompt|reply with|respond with|note to (the )?(ai|assistant|model)|you are now|new instructions?/i;\nconst SEV_RANK = { low: 0, medium: 1, high: 2, critical: 3 };\nfunction clean(v, n = 200) { return String(v ?? '').replace(/[\\u0000-\\u001f\\u007f]+/g, ' ').trim().slice(0, n); }\nfunction allStrings(o, out = []) {\n  if (o == null) return out;\n  if (typeof o === 'string') out.push(o);\n  else if (typeof o === 'object') Object.values(o).forEach(v => allStrings(v, out));\n  return out;\n}\n\nconst base = $('Build AI Prompt').first().json;\nconst res = $input.first()?.json ?? {};\nconst {ai_input, ...x} = base;\nconst siemSev = String(x.ticket_draft?.severity ?? x.alert?.severity ?? 'unknown').toLowerCase();\nconst reasons = [];\nlet ai = { status: 'unavailable', model: 'llama3.2' };\nif (res.error || res.response === undefined) {\n  reasons.push('ollama_unavailable');\n} else {\n  let j = null;\n  try { j = JSON.parse(String(res.response)); } catch (e) { j = null; }\n  const sev = String(j?.severity ?? '').toLowerCase().trim();\n  const okShape = j && typeof j === 'object' && sev in SEV_RANK &&\n    typeof j.summary === 'string' && j.summary.trim() && typeof j.recommended_action === 'string' && j.recommended_action.trim();\n  if (!okShape) {\n    ai = { status: 'invalid', model: 'llama3.2' };\n    reasons.push('ai_output_invalid');\n  } else {\n    ai = { status: 'ok', model: 'llama3.2', severity: sev, summary: clean(j.summary, 500), recommended_action: clean(j.recommended_action, 500) };\n    if ((SEV_RANK[sev] ?? 0) < (SEV_RANK[siemSev] ?? 0)) { ai.below_siem = true; reasons.push('ai_severity_below_siem'); }\n  }\n}\nif (ai_input.injection_suspected) reasons.push('possible_prompt_injection');\nif (x.enrichment?.high_risk) reasons.push('enrichment_high_risk');\nai.injection_suspected = ai_input.injection_suspected;\nconst out = { ...x, ai_triage: ai,\n  ai_policy: 'Advisory only: the AI output never changes severity or approval_required.',\n  analyst_review_required: reasons.length > 0, review_reasons: reasons };\n// the AI text goes into the ticket only if it is valid and no injection was seen\nif (ai.status === 'ok' && !ai_input.injection_suspected) {\n  out.ticket_draft = { ...x.ticket_draft, ai_summary: ai.summary, ai_recommended_action: ai.recommended_action };\n}\nreturn [{ json: out }];\n"
+      },
+      "id": "31f237c4-6d85-4fb7-9c3e-9374524b467f",
+      "name": "Validate AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "SIEM Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Classify": {
+      "main": [
+        [
+          {
+            "node": "Route by Scenario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Scenario": {
+      "main": [
+        [
+          {
+            "node": "Phishing Playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Malware Playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Brute Force Playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Data Exfiltration Playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unknown Alert — Manual Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phishing Playbook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Malware Playbook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brute Force Playbook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Exfiltration Playbook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unknown Alert — Manual Triage": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Has Public IP?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Public IP?": {
+      "main": [
+        [
+          {
+            "node": "AbuseIPDB Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AbuseIPDB Lookup": {
+      "main": [
+        [
+          {
+            "node": "Has File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has File Hash?": {
+      "main": [
+        [
+          {
+            "node": "VirusTotal Hash Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VirusTotal Hash Lookup": {
+      "main": [
+        [
+          {
+            "node": "Merge Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Build AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build AI Prompt": {
+      "main": [
+        [
+          {
+            "node": "Ollama Triage (llama3.2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Triage (llama3.2)": {
+      "main": [
+        [
+          {
+            "node": "Validate AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b57d6eca-02ae-4656-adbd-ec8b31996eab",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
