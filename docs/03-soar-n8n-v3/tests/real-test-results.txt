@@ -1,0 +1,14 @@
+﻿
+Case                                         Scenario          TicketSeverity AI        Enrichment         Review                                                 
+----                                         --------          -------------- --        ----------         ------                                                 
+1 Brute force (member 2 rule), public bad IP brute_force       high           ok medium ok risk=True       True [ai_severity_below_siem,enrichment_high_risk]     
+2 Brute force, private IP                    brute_force       high           ok medium skipped risk=False True [ai_severity_below_siem]                          
+3 Phishing (member 2 rule)                   phishing          high           ok high   skipped risk=False False []                                               
+4 Malware, EICAR hash                        malware           high           ok medium ok risk=True       True [ai_severity_below_siem,enrichment_high_risk]     
+5 Exfiltration, public IP                    data_exfiltration critical       ok high   ok risk=True       True [ai_severity_below_siem,enrichment_high_risk]     
+6 Unknown rule (port scan)                   unknown           low            ok medium ok risk=False      False []                                               
+7 Prompt injection in file name              malware           high           ok low    skipped risk=False True [ai_severity_below_siem,possible_prompt_injection]
+8 Wrong token (must be rejected)             -                 -              -         -                  HTTP error: 403                                        
+
+
+
