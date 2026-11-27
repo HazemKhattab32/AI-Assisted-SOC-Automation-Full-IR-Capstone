@@ -1,0 +1,25 @@
+flowchart LR
+    W[Windows / Linux / network logs] --> E[ELK: Member 2 detection rules]
+    E -->|POST alert JSON + X-SOAR-Token| H[n8n Webhook /webhook/siem-alert<br/>Header Auth]
+    H --> N[Normalize and Classify<br/>flat or nested fields, rule_id then keywords]
+    N --> S{Route by Scenario}
+    S -->|phishing| P[Phishing playbook]
+    S -->|malware| M[Malware playbook]
+    S -->|brute_force| B[Brute-force playbook]
+    S -->|data_exfiltration| X[Exfiltration playbook]
+    S -->|unknown or fallback| U[Manual triage]
+    P --> PE[Prepare Enrichment<br/>public IP and hash only]
+    M --> PE
+    B --> PE
+    X --> PE
+    U --> PE
+    PE --> AB[AbuseIPDB lookup<br/>retry 2, continue on error]
+    AB --> VT[VirusTotal hash lookup<br/>retry 2, continue on error]
+    VT --> ME[Merge Enrichment<br/>flag high risk]
+    ME --> AI[Build AI Prompt<br/>injection check]
+    AI --> OL[Ollama llama3.2<br/>Member 4, on the laptop]
+    OL --> VA[Validate AI Output<br/>advisory only]
+    VA --> OUT[Result JSON: ticket draft + analyst_review_required]
+    OUT --> Q{Decision gate}
+    Q -->|automatic: log, draft, notify| REC[Record / notify analyst]
+    Q -->|block IP, lock account, isolate host| HN[Human approval required, not executed]
