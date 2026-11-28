@@ -1,6 +1,6 @@
 import json, urllib.request
 def call(a):
-    r=urllib.request.Request("http://localhost:5678/webhook/siem-alert",json.dumps(a).encode(),{"Content-Type":"application/json","X-SOAR-Token":"test-token-123"})
+    r=urllib.request.Request("http://localhost:5678/webhook/siem-alert",json.dumps(a).encode(),{"Content-Type":"application/json","X-SOAR-Token":"YOUR_SOAR_TOKEN"})
     return json.load(urllib.request.urlopen(r,timeout=120))
 b={"@timestamp":"2026-01-01T00:00:00Z","host":"WIN10-01","user":"bob","severity":"high"}
 cases=[("Brute, public bad IP",{**b,"rule_name":"[SOC] Brute Force - Windows Failed Logon","source_ip":"203.0.113.9"}),
