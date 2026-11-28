@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SOC Alert Webhook Payload",
+  "description": "Flat JSON payload sent from Kibana (via Webhook Connector) to n8n on every alert. Agreed between Member 2 (Detection Engineer) and Member 3 (SOAR Engineer) in Week 3.",
+  "version": "1.0",
+  "agreed_by": ["Member 2 - Detection Engineer", "Member 3 - SOAR Engineer"],
+  "date": "2026-11-18",
+  "type": "object",
+  "required": ["rule_name", "severity", "host", "timestamp", "alert_id"],
+  "properties": {
+    "rule_name": {
+      "type": "string",
+      "description": "The Kibana rule name. Used by Member 3's Switch node for routing.",
+      "examples": [
+        "[SOC] Brute Force - Windows Failed Logon",
+        "[SOC] Phishing - Office Spawning Shell",
+        "[SOC] Malware - Execution from Temp or AppData",
+        "[SOC] Exfiltration - Large Outbound Transfer"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Severity set in the Kibana rule definition. Authoritative for ticket severity — AI advisory severity does not override this."
+    },
+    "host": {
+      "type": "string",
+      "description": "Hostname of the affected machine (maps to host.name in ELK).",
+      "examples": ["WIN10-01", "ubuntu-dvwa"]
+    },
+    "user": {
+      "type": "string",
+      "description": "Username involved in the alert, if available. May be empty string for network-only events.",
+      "examples": ["Administrator", "testuser", ""]
+    },
+    "source_ip": {
+      "type": "string",
+      "description": "Attacker or source IP address. For Event ID 4625, may come from winlog.event_data.IpAddress instead of source.ip.",
+      "examples": ["192.168.1.105", "185.220.101.1", ""]
+    },
+    "destination_ip": {
+      "type": "string",
+      "description": "Destination IP, primarily used for Exfiltration rule. Empty for host-based rules.",
+      "examples": ["185.220.101.1", ""]
+    },
+    "process_name": {
+      "type": "string",
+      "description": "Name of the suspicious process. Used as the file hash lookup key by Member 3's enrichment step.",
+      "examples": ["powershell.exe", "payload.exe", ""]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the alert from ELK (@timestamp field).",
+      "examples": ["2026-11-27T21:15:00.000Z"]
+    },
+    "alert_id": {
+      "type": "string",
+      "description": "Unique Kibana alert UUID (kibana.alert.uuid). Used as the ticket reference ID in n8n.",
+      "examples": ["a3f2c1d0-8b4e-11ef-9a2c-000d3a4b7f21"]
+    }
+  },
+  "notes": {
+    "authentication": "The Webhook Connector must include the header X-SOAR-Token with the shared secret. Member 3 stores this in n8n Credentials only — never in the repo.",
+    "empty_fields": "Fields that are unavailable for a given rule (e.g. destination_ip for a process-based rule) MUST be sent as empty string, not omitted, to avoid null-pointer errors in the SOAR normalizer.",
+    "rule_id_mapping": {
+      "soc-brute-force-4625-v1": "brute_force",
+      "soc-phishing-office-shell-v1": "phishing",
+      "soc-malware-temp-appdata-v1": "malware",
+      "soc-exfiltration-large-outbound-v1": "data_exfiltration"
+    }
+  },
+  "example_payload": {
+    "rule_name": "[SOC] Brute Force - Windows Failed Logon",
+    "severity": "medium",
+    "host": "WIN10-01",
+    "user": "Administrator",
+    "source_ip": "192.168.1.105",
+    "destination_ip": "",
+    "process_name": "",
+    "timestamp": "2026-11-27T21:15:00.000Z",
+    "alert_id": "a3f2c1d0-8b4e-11ef-9a2c-000d3a4b7f21"
+  }
+}
