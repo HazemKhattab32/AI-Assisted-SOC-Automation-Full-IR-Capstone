@@ -21,18 +21,18 @@ Detection rules cover: brute force, malware, phishing, data exfiltration.
 |---|---|---|
 | `docs/01-siem/` | ELK and Winlogbeat configs (secrets removed) | 2 |
 | `docs/02-detection/` | Detection rules, payload spec, triage notes | 3 |
-| `docs/03-soar-n8n-v3/` | n8n workflow, tests, live test results | 4 |
+| `docs/03-soar-n8n/` | n8n workflow, tests, live test results | 4 |
 | `docs/04-ai-engineer/` | Model benchmark, accuracy review, prompts, knowledge base | 5 |
 | `docs/05-attack/` | Attack simulation (pending review) | 6 |
 | `docs/06-ir/` | Incident response documents | 7 |
 
 ## Key documents
 
-- SOAR chapter: `docs/03-soar-n8n-v3/chapter-4-soar-n8n.md`
-- Live end-to-end test results: `docs/03-soar-n8n-v3/docs/test-results-live-v4.md`
+- SOAR chapter: `docs/03-soar-n8n/chapter-4-soar-n8n.md`
+- Live end-to-end test results: `docs/03-soar-n8n/docs/test-results-live-v4.md`
 - AI chapter: `docs/04-ai-engineer/chapter-5-ai-engineering.md`
 - Report prompt evolution: `docs/04-ai-engineer/week3-4/ai-incident-report-prompt-evolution.md`
-- Final workflow: `docs/03-soar-n8n-v3/workflows/SOAR_Main_Router_v3-final.json`
+- Final workflow: `docs/03-soar-n8n/workflows/SOAR_Main_Router_v3-final.json`
 
 ## Team
 
