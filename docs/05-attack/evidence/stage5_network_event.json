@@ -1,0 +1,12 @@
+{
+  "event.code": "3",
+  "event.category": "network",
+  "source.ip": "192.168.56.20",
+  "destination.ip": "192.168.56.10",
+  "destination.port": 9001,
+  "network.bytes": 60000000,
+  "start_time": "2026-11-27 01:08:41",
+  "end_time": "2026-11-27 01:08:41",
+  "duration_sec": 0.104,
+  "throughput_MBps": 575.49
+}

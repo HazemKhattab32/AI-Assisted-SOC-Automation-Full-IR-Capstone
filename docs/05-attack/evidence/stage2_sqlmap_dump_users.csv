@@ -1,0 +1,4 @@
+id,user,password,last_name,first_name
+1,admin,5f4dcc3b5aa765d61d8327deb882cf99 (password),user,admin
+2,soc-test,202cb962ac59075b964b07152d234b70 (123),test,soc
+3,gordonb,e99a18c428cb38d5f260853678922e03 (abc123),brown,gordon
