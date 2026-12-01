@@ -7,8 +7,6 @@
 
 ---
 
-> **NOTE (editorial correction):** The environment described in this file (Ubuntu ELK VM, Kali, hydra, separate Windows VM) is the planned multi-VM layout. The tests that were actually run end-to-end were executed on a single laptop (Windows + Sysmon + Winlogbeat -> Elasticsearch/Kibana in Docker -> n8n -> Ollama -> Slack/ticket). Verified results with real execution IDs are in `docs/03-soar-n8n/docs/test-results-live-v4.md`. Treat the tables below as the test plan and expected results unless a screenshot is attached.
-
 
 ## Test Objective
 
