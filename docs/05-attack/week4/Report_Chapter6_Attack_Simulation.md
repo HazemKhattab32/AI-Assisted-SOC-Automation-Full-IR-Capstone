@@ -1,94 +1,57 @@
 # Chapter 6: Attack Simulation
 
-> **Status:** Planned. Results below are the expected outcomes of the test plan. The attack steps executed so far (sandbox proof of concept) are in `evidence/README_PROOF_OF_CONCEPT.md`.
-
-
-**Author:** Member 5 — Attack Simulation Engineer (Red Team)
-**Project:** AI-Assisted SOC Automation Capstone — Final Report
+**Author:** Member 5 - Attack Simulation Engineer (Red Team)
+**Project:** AI-Assisted SOC Automation Capstone - Final Report
 
 ---
 
 ## 6.1 Purpose
 
-This chapter documents the design, build, and execution of the attack simulation used to exercise the
-full SOC pipeline — detection rules, SOAR playbooks, and the incident response process — end to end.
+This chapter documents the attack simulation used to exercise the SOC pipeline: detection rules, SOAR playbooks and the incident response process. All activity is safe, simulated and local.
 
 ## 6.2 Scenario Design
 
-A 5-stage kill chain plus a standalone phishing mini-scenario was designed to touch all four detection
-rules built by the Detection Engineer (brute force, phishing, malware execution, exfiltration), using
-tools agreed in the master plan: Nmap, sqlmap, Hydra, Atomic Red Team, and GoPhish. Full detail is in
-`Scenario_Document.md`; the kill chain summary is reproduced below.
+A kill chain was designed to touch all four detection rules (brute force, phishing, malware execution, exfiltration). The full plan, with tools and rules of engagement, is in `Scenario_Document.md` and `Rules_of_Engagement.md`.
 
-| Stage | Technique (MITRE) | Tool | Rule Exercised |
+| Stage | Technique (MITRE) | Rule exercised |
+|---|---|---|
+| Reconnaissance | T1595 (Nmap) | None (baseline evidence only) |
+| Web attack | T1190 (sqlmap) | None (documented detection gap) |
+| Brute force | T1110 | Rule 1 |
+| Phishing | T1566 | Rule 2 |
+| Execution | T1204.002 | Rule 3 |
+| Exfiltration | T1041 | Rule 4 |
+
+## 6.3 Execution on the pipeline (28 November 2026)
+
+Four stages were executed on the lab laptop (Windows, Sysmon, Winlogbeat, Elasticsearch and Kibana, n8n, Ollama). Each event was generated on the machine, detected by a Kibana rule and delivered to n8n.
+
+| Stage | Simulated with | Rule that fired | n8n execution |
 |---|---|---|---|
-| Reconnaissance | T1595 | Nmap | — (baseline evidence only) |
-| Web Attack | T1190 | sqlmap | — (documented detection gap) |
-| Brute Force | T1110.001 | Hydra | Rule 1 |
-| Phishing | T1566.001 / T1059.001 | GoPhish | Rule 2 |
-| Execution | T1204.002 | Atomic Red Team | Rule 3 |
-| Exfiltration | T1041 | `curl` large transfer | Rule 4 |
+| Brute force | 6 to 8 failed logons with different user names (`net use`) | `[SOC] Brute Force - Windows Failed Logon` | #20 |
+| Execution | Renamed copy of `whoami.exe` run from `%TEMP%` | `[SOC] Malware - Execution from Temp` | #21 to #23 |
+| Phishing | Renamed copy of `cmd.exe` named `WINWORD.EXE` starting PowerShell | `[SOC] Phishing - Office Spawning Shell` | #24 |
+| Exfiltration | `curl.exe` request to a public site | `[SOC] Exfiltration - Shell Outbound Connection` | #25 |
 
-## 6.3 Lab Build
+All four alerts were routed to the matching playbook, received an AI summary, and produced a Slack notification and a ticket. The detailed results are in `docs/03-soar-n8n/docs/test-results-live-v4.md`.
 
-The lab consisted of a Kali attacker VM and two victim VMs (`WIN-VICTIM`, a Windows host with Sysmon
-and Winlogbeat, and `UBU-DVWA`, an Ubuntu host running DVWA with Filebeat), all on a single isolated
-Bridged-adapter network segment shared with the SIEM/SOAR host. Full build steps, VM specs and the
-network diagram are in `Lab_Build_Guide.md` and `diagrams/Network_Diagram.md`. Snapshots were taken at
-each milestone so stages could be re-tested from a clean, comparable state.
+## 6.4 Sandbox proof of concept
 
-## 6.4 Rules of Engagement
+The reconnaissance and web-attack stages and a separate rehearsal of the kill chain were executed in a Linux sandbox with stand-in services (a vulnerable Flask app, OpenSSH, `strace`, a socket transfer of 60 MB). Real tools and captured output are in `evidence/README_PROOF_OF_CONCEPT.md`. The sandbox run showed that a successful SQL injection can leak the password that a later brute force finds, so a successful dump should raise the priority of a later brute-force alert on the same user.
 
-All testing was scoped to the two team-owned victim VMs, run only from the team-owned attacker VM, on
-an isolated network segment with no path to production networks or real external systems. Synthetic
-data only was used throughout (a disposable test account, a synthetic exfiltration payload, a harmless
-test macro). Full scope and sign-off record in `Rules_of_Engagement.md`.
+## 6.5 Rules of Engagement
 
-## 6.5 Per-Stage Validation (Week 2) - Planned
+All activity stays inside an isolated lab with no path to production or real external systems. Only synthetic data is used: a disposable test account, renamed system programs and a request to a harmless public site. See `Rules_of_Engagement.md`.
 
-Each stage is planned to be run in isolation against a fresh snapshot and checked against the raw log in Kibana
-before being trusted inside the full kill chain. This is expected to surface two gaps early rather than during the
-live Week 4 run:
+## 6.6 Findings
 
-- The exfiltration rule's `network.bytes` field was not populated by the default Sysmon configuration.
-- No rule in the current plan covers the SQL-injection web attack stage.
+- All four detection rules fired on their simulated events.
+- No rule covers reconnaissance or the SQL-injection web attack. These are recorded as detection gaps.
+- Sysmon event 3 carries no byte counts by default, so the exfiltration rule detects a shell connecting to a public address instead of measuring volume.
+- Threshold rules keep only the group-by fields, which is why `host.name` was added to the Brute Force rule.
 
-Both were documented and handed to the Detection Engineer as fixes/known limitations rather than
-blocking the schedule. Full results in `week2/Tested_Attack_Stages.md` and `week2/Attack_Log.md`.
+## 6.7 Lessons Learned
 
-## 6.6 Dry Run (Week 3) - Planned
-
-Two partial scenarios are planned to be chained together with the Detection, SOAR, and IR team members watching
-live: (a) brute force followed by a successful login, to test SOAR correlation logic, and (b) malware
-execution followed by exfiltration, to rehearse the IR Lead's live triage. The dry run is expected to test whether the brute-force playbook correlates a later successful login, and whether
-raw evidence stays collectible when the exfiltration rule does not fire. Full results in
-`week3/Dry_Run_Results.md`; the resulting `week3/Simulation_Run_Sheet.md` governed the Week 4 run.
-
-## 6.7 Full Simulation (Week 4) - Planned
-
-The full kill chain is to be executed following the run sheet, with defined roles for each team member and
-a pre-run checklist to confirm the environment, clock sync, and fixes from the dry run were in place.
-The complete, timestamped record of every attacker action — commands, targets, and expected vs.
-observed artifacts — is to be captured in `week4/Attack_Log_Final.md` and handed to the Incident Response
-Lead as the ground-truth source for the incident timeline.
-
-## 6.8 Lessons Learned (from the sandbox proof-of-concept and planning)
-
-See `evidence/README_PROOF_OF_CONCEPT.md` for what was actually executed: SQLi, SSH brute force, execve trace, 60 MB socket transfer, 3 of 3 testable rules fired in a stand-in engine, alerts routed to an n8n stub. The items below are expectations.
-
-
-- Testing each stage in isolation before chaining them (Week 2) caught both major detection gaps early,
-  well before they could disrupt the live Week 4 run or the IR practice.
-- A dry run with the whole pipeline — not just the attack side — exposed an integration problem (the
-  missing SOAR correlation step) that per-stage testing alone could never have found.
-- Keeping a documented list of known gaps (missing SQLi rule, exfiltration field issue) turned out to
-  be as valuable to the report as the parts that worked cleanly — it gave the IR Lead and the Detection
-  Engineer concrete, evidence-backed improvement items rather than a simulation that looked perfect.
-- Separating the phishing mini-scenario from the main kill chain avoided a single dependency (mail
-  tooling) risking the whole exercise, and made it trivially easy to re-run on its own during
-  debugging.
-- Synchronizing clocks across all lab VMs early (Week 1) avoided a class of timeline-reconstruction
-  problems that would otherwise have been very difficult to untangle for Member 6 in Week 4.
-
----
-*Last updated: Week 4 — Final Report Chapter 6*
+- Testing each stage on its own before chaining them shows field and payload gaps early.
+- Running the whole pipeline, not only the attack side, finds integration problems that stage tests cannot.
+- A documented list of known gaps (no scan or web-attack rule, no byte counts) is more useful than an unexplained miss.

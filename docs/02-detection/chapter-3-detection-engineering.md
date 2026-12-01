@@ -17,27 +17,24 @@ The goal of this chapter is to document how the four detection rules in this pro
 ## 3.2 Architecture
 
 ```
-Windows VM (WIN10-01)         Ubuntu VM (DVWA/Linux)
-  Sysmon + Winlogbeat           Filebeat
-         │                           │
-         └───────────────┬───────────┘
-                         ▼
-              ELK Stack (Elasticsearch + Kibana)
-              Index: winlogbeat-*  filebeat-*
-                         │
-              [4 Kibana Detection Rules]
-                         │ (alert fires)
-              Webhook Connector (HTTP POST + X-SOAR-Token)
-                         │
-              n8n (SOAR) — /webhook/siem-alert
-                         │
-                 Switch → Playbooks → Ticket
+Windows laptop (Sysmon + Winlogbeat)
+              |
+              v
+   Elasticsearch + Kibana (Docker)      index: winlogbeat-*
+              |
+     [4 Kibana detection rules]
+              | (alert fires)
+   Webhook connector (HTTP POST + X-SOAR-Token)
+              |
+   n8n (SOAR) - /webhook/siem-alert
+              |
+   Route by scenario -> playbook -> AI triage -> Slack + ticket
 ```
 
 **Member dependencies:**
-- Member 1 provides the working ELK stack, field names, and Winlogbeat/Sysmon configuration
-- Member 4 provides the LLM (llama3.2) for alert triage summaries
-- Member 3 consumes the alert payload and builds the SOAR playbooks on top of it
+- Member 1 provides the working ELK stack, field names, and the Winlogbeat/Sysmon configuration.
+- Member 4 provides the local LLM (llama3.2) for alert triage summaries.
+- Member 3 consumes the alert payload and builds the SOAR playbooks on top of it.
 
 ---
 
@@ -67,10 +64,7 @@ The detection rules draw on the following log sources and Windows Event IDs:
 
 ### Linux Events
 
-| Field | Description | Used By |
-|---|---|---|
-| `system.auth.ssh.event: Failed` | SSH Failed Logon | Brute Force (Linux variant) |
-| `system.auth.ssh.event: Accepted` | SSH Successful Logon | Brute Force follow-up |
+Linux log sources (SSH authentication) are part of the plan and are not used by the live rules.
 
 ---
 
@@ -91,80 +85,21 @@ The detection rules draw on the following log sources and Windows Event IDs:
 
 ## 3.5 The Four Detection Rules
 
-All rules are located in `docs/02-detection/rules/` as `.ndjson` exports and can be imported directly into Kibana via Security → Rules → Import.
+The live rules are exported (sanitized) in `docs/02-detection/rules-live/soc-rules-live-sanitized.ndjson`. They all run every minute with a 6-minute look-back on `winlogbeat-*`.
 
-### Rule 1: Brute Force — Windows Failed Logon
+| Rule | Type | Query (summary) | Severity |
+|---|---|---|---|
+| `[SOC] Brute Force - Windows Failed Logon` | Threshold | `event.code: 4625`, at least 5 events per `source.ip` and `host.name` | Medium |
+| `[SOC] Phishing - Office Spawning Shell` | Query | Sysmon event 1, parent is WINWORD, EXCEL, POWERPNT or OUTLOOK, child is `powershell.exe` or `cmd.exe` | High |
+| `[SOC] Malware - Execution from Temp` | Query | Sysmon event 1, executable path contains `\Temp\` | High |
+| `[SOC] Exfiltration - Shell Outbound Connection` | Query | Sysmon event 3, process is `powershell.exe`, `cmd.exe` or `curl.exe`, destination is not a private or loopback address | High |
 
-- **Type:** Threshold
-- **Index:** `winlogbeat-*`
-- **Query:** `event.code: 4625`
-- **Group by:** `winlog.event_data.IpAddress`
-- **Threshold:** ≥ 5 events
-- **Interval:** Every 1 minute, look-back 5 minutes
-- **Severity:** Medium
-- **Action:** POST to n8n Webhook Connector
+**Design decisions**
 
-**Design decision:** A threshold of 5 was chosen to balance sensitivity against false positives from users mistyping passwords. During testing, raising it to 10 eliminated the IT admin script false positive entirely with no missed real attacks. Final value kept at 5 for the capstone to demonstrate sensitivity.
-
-**Field name lesson:** `source.ip` was null for Event 4625 on Windows 10. The correct field is `winlog.event_data.IpAddress`. This was fixed in the rule query and communicated to Member 3 for the SOAR normalizer.
-
----
-
-### Rule 2: Phishing — Office Spawning Shell
-
-- **Type:** Custom Query
-- **Index:** `winlogbeat-*`
-- **Query:**
-  ```
-  event.code: 1 AND
-  process.parent.name: (WINWORD.EXE OR EXCEL.EXE OR POWERPNT.EXE OR OUTLOOK.EXE) AND
-  process.name: (powershell.exe OR cmd.exe OR wscript.exe OR cscript.exe OR mshta.exe)
-  ```
-- **Interval:** Every 1 minute, look-back 5 minutes
-- **Severity:** High
-
-**Design decision:** This rule is intentionally broad — it catches any Office → shell chain, which is almost always malicious. Known legitimate exceptions (IT macros) should be whitelisted by process hash, not by name. MTTD was 58 seconds in testing.
-
-**Prerequisite:** Sysmon must be running and Event ID 1 must be flowing into ELK. Verified with Member 1 before Week 2.
-
----
-
-### Rule 3: Malware — Execution from Temp or AppData
-
-- **Type:** Custom Query
-- **Index:** `winlogbeat-*`
-- **Query:**
-  ```
-  event.code: 1 AND
-  (process.executable: (*\Temp\* OR *\AppData\Local\Temp\* OR *\AppData\Roaming\*)) AND
-  NOT process.name: (MsiExec.exe OR setup.exe OR install.exe OR Update.exe OR AdobeARM.exe)
-  ```
-- **Interval:** Every 1 minute, look-back 5 minutes
-- **Severity:** High
-
-**Design decision:** Malware frequently stages payloads in Temp or AppData because these locations are writable by standard users. The exclusion list reduces false positives from known legitimate software. During testing the EICAR test file was correctly detected; the SOAR workflow further enriched it via VirusTotal (65 malicious detections).
-
-**Known limitation:** The Kibana Webhook action template cannot directly extract `process.hash.sha256` into the payload. Member 3 added a secondary Elasticsearch query in n8n to fetch the hash by `alert_id` after receiving the webhook.
-
----
-
-### Rule 4: Exfiltration — Large Outbound Transfer
-
-- **Type:** Threshold
-- **Index:** `winlogbeat-*`
-- **Query:**
-  ```
-  event.code: 3 AND
-  NOT destination.ip: (10.0.0.0/8 OR 192.168.0.0/16 OR 172.16.0.0/12 OR 127.0.0.1)
-  ```
-- **Group by:** `source.ip`, `destination.ip`
-- **Threshold:** ≥ 5 connections
-- **Interval:** Every 5 minutes, look-back 10 minutes
-- **Severity:** Critical
-
-**Design decision:** Sysmon Event 3 does not natively log byte counts in the default configuration, so the threshold is connection count rather than byte volume. Five connections to the same external IP within 10 minutes is unusual for a workstation and was confirmed effective during the `nc` transfer test.
-
-**MTTD note:** The 5-minute interval produces an average MTTD of ~5m 48s for exfiltration. For a production environment, reducing this to 2 minutes or implementing a streaming EQL rule would significantly improve response time.
+- **Brute force:** a threshold of 5 balances sensitivity against users mistyping passwords. `host.name` is part of the group-by so the alert carries the host name into n8n.
+- **Phishing:** an Office program starting a shell is almost always malicious, so the rule is intentionally broad. Legitimate macros should be allow-listed by hash, not by name.
+- **Malware:** payloads are often staged in Temp because standard users can write there.
+- **Exfiltration:** Sysmon event 3 does not log byte counts by default, so the rule detects a shell process connecting to a public address instead of measuring volume.
 
 ---
 
@@ -172,42 +107,28 @@ All rules are located in `docs/02-detection/rules/` as `.ndjson` exports and can
 
 ### Connector Configuration Steps
 
-1. **Kibana:** Stack Management → Connectors → Create connector → Webhook
-2. **URL:** `http://<N8N_IP>:5678/webhook/siem-alert`
+1. **Kibana:** Stack Management, Connectors, Create connector, Webhook.
+2. **URL:** `http://<N8N_HOST>:5678/webhook/siem-alert`
 3. **Method:** POST
-4. **Header:** `X-SOAR-Token: <shared secret>` (stored in n8n Credentials — never in the repo)
-5. **Body template** (same for all 4 rules):
-```json
-{
-  "rule_name": "{{rule.name}}",
-  "severity": "{{rule.severity}}",
-  "host": "{{host.name}}",
-  "user": "{{user.name}}",
-  "source_ip": "{{source.ip}}",
-  "destination_ip": "{{destination.ip}}",
-  "process_name": "{{process.name}}",
-  "timestamp": "{{@timestamp}}",
-  "alert_id": "{{kibana.alert.uuid}}"
-}
-```
+4. **Headers:** `Content-Type: application/json` and `X-SOAR-Token: <shared secret>` (stored in n8n Credentials, never in the repository).
+5. **Body:** a JSON template with the rule name, severity, host, user, source and destination IP, process, file and hash, timestamp and alert ID. The agreed field list is in `docs/02-detection/payload-spec.json`.
 
-> **Important:** Use the real n8n machine IP in the URL. `localhost` inside Kibana's connector refers to the ELK container, not the n8n host.
-
-The full payload schema is documented in `docs/02-detection/payload-spec.json`.
+> **Important:** use the real n8n host address in the URL. `localhost` inside Kibana's connector refers to the Kibana container, not the n8n host.
 
 ---
 
 ## 3.7 Test Results Summary
 
-| Rule | MTTD | n8n Delivery | Routing | Enrichment | Overall |
-|---|---|---|---|---|---|
-| Brute Force | 1m 42s | ✅ | ✅ brute_force | AbuseIPDB (private → skipped) | ✅ |
-| Phishing | 58s | ✅ | ✅ phishing | VirusTotal (no hash → skipped) | ✅ |
-| Malware | 1m 05s | ✅ | ✅ malware | VirusTotal via secondary lookup | ⚠️ partial |
-| Exfiltration | 5m 48s | ✅ | ✅ data_exfiltration | AbuseIPDB (private → skipped) | ✅ |
-| **Average MTTD** | **2m 23s** | | | | |
+The four rules were tested end to end with real events on one lab laptop (see `docs/03-soar-n8n/docs/test-results-live-v4.md`).
 
-Full integration test results: `docs/02-detection/test-results/integration-test-results.md`
+| Rule | Event generated | n8n execution | Routing | Enrichment | Result |
+|---|---|---|---|---|---|
+| Brute Force | 6 to 8 failed logons with different user names | #20 | `brute_force` | AbuseIPDB skipped (loopback address) | Pass |
+| Malware | Renamed `whoami.exe` run from `%TEMP%` | #21 to #23 | `malware` | VirusTotal lookup executed | Pass |
+| Phishing | Renamed `cmd.exe` as `WINWORD.EXE` starting PowerShell | #24 | `phishing` | Hash filled | Pass |
+| Exfiltration | `curl.exe` request to example.com | #25 | `data_exfiltration` | Destination 172.66.147.243 | Pass |
+
+Time to detect was not measured formally.
 
 ---
 
@@ -215,36 +136,31 @@ Full integration test results: `docs/02-detection/test-results/integration-test-
 
 | Problem | Fix |
 |---|---|
-| `source.ip` null for Event 4625 | Use `winlog.event_data.IpAddress` — updated rule query and informed Member 3 |
-| Sysmon Event 3 missing byte counts | Changed Exfiltration rule to connection-count threshold instead of byte volume |
-| Adobe updater triggering Malware rule | Added `AdobeARM.exe` to process name exclusion list |
-| Kibana Webhook used `localhost` → n8n didn't receive | Changed connector URL to real n8n IP (`192.168.1.101`) |
-| n8n returned 403 | Added `X-SOAR-Token` header to Kibana connector |
-| Alert action not firing | Rule was in disabled state — enabled all 4 rules explicitly |
+| Kibana connector test reached n8n as form data | Added the header `Content-Type: application/json` |
+| `host` and `user` empty in the n8n payload | Threshold rules keep only the group-by fields, so `host.name` was added to the group-by |
+| Only 1 failed-logon event per run | Windows caches identical credentials, so each attempt uses a different user name |
+| No new alerts after some time | The Winlogbeat process had stopped. Keep it running in an Administrator console |
+| `file.hash` was null | The normalizer reads `file.hash` but the body sent `file_hash`. The action body now sends `file.hash` |
 
 ---
 
 ## 3.9 AI-Assisted Triage Integration
 
-Each alert was triaged using llama3.2 (Member 4's setup) via Member 3's SOAR workflow. The AI was given the alert payload and asked to return a structured JSON with:
-- Severity assessment
-- Plain-English summary
-- Recommended action
-- IOCs
+Each alert is triaged by llama3.2 through the SOAR workflow. The model returns severity, a plain-English summary, a recommended action and IOCs.
 
-**Key finding:** llama3.2 consistently under-rated brute force and malware severity (returned `medium` while rules set `high` or `critical`). This triggered the `ai_severity_below_siem` flag in Member 3's workflow, which requires human review. The design decision was validated: **AI severity is advisory only**. The Kibana rule severity is the authoritative value for ticket creation and escalation.
+**Key finding:** the AI can rate an alert lower than the SIEM does (execution #31: AI `medium`, SIEM `high`). The workflow then flags `analyst_review_required` with the reason `ai_severity_below_siem`, and the SIEM severity stands.
 
-A prompt injection test (a file name containing "Ignore previous instructions") was also caught by Member 3's keyword detection. The LLM obeyed the injection and returned `low` severity — confirming that model output must never directly drive automated actions.
+In the Week 2 test all four local models obeyed an instruction hidden in alert text (prompt injection) and returned `low` for a real brute force. Model output must therefore never decide severity or close an alert on its own (see Chapter 5).
 
 ---
 
 ## 3.10 Lessons Learned
 
-1. **Discover before you rule.** Build every rule query in Kibana Discover first. The field names in ELK are often different from what you expect — `source.ip` for 4625 is a common trap.
-2. **Coordinate the payload format in Week 1, not Week 3.** Agreeing on the JSON schema early would have saved the integration iteration in Week 3.
-3. **Threshold rules introduce MTTD delay.** For critical scenarios, consider a parallel EQL streaming rule with a shorter look-back alongside the threshold rule.
-4. **AI triage adds real value for context, not for decisions.** The llama3.2 summaries were accurate and useful for human analysts. Using AI severity for automated blocking would have been wrong for 3 out of 4 test cases.
-5. **False positive tuning is never done.** Plan for it in every week, not just at the end.
+1. **Discover before you rule.** Build every query in Kibana Discover first. Field names often differ from what you expect.
+2. **Agree the payload format early.** A shared JSON schema avoids rework during integration.
+3. **Threshold rules keep only group-by fields.** Anything the playbook needs must be in the group-by or the action body.
+4. **AI triage adds context, not decisions.** Summaries help analysts, but AI severity must not drive automated action.
+5. **Tuning is never finished.** False positives need review in every week.
 
 ---
 
@@ -252,17 +168,11 @@ A prompt injection test (a file name containing "Ignore previous instructions") 
 
 | Gives to | What |
 |---|---|
-| **Member 3 (SOAR)** | `payload-spec.json`, rule names and IDs for `RULE_ID_TO_SCENARIO`, integration test results |
-| **Member 6 (IR)** | MTTD figures for the incident timeline, alert triage summaries for the IR report |
-| **Member 1 (ELK)** | Field name findings (winlog.event_data.IpAddress) for the hallucination/validation log |
-
-| Needs from | What |
-|---|---|
-| **Member 1 (ELK)** | Working Kibana, correct Sysmon field names, API key for n8n ES queries |
-| **Member 4 (AI)** | llama3.2 prompt template for alert triage, AI output for the accuracy review |
-| **Member 5 (Red Team)** | Attack timestamps from the simulation run sheet to validate MTTD |
+| **Member 3 (SOAR)** | `payload-spec.json`, rule names for the scenario mapping, test results |
+| **Member 6 (IR)** | Alert triage summaries and rule severities for the IR report |
+| **Member 1 (ELK)** | Field name findings (`winlog.event_data.IpAddress`) for the validation log |
 
 ---
 
-*Chapter 3 — Detection Engineering | AI-Assisted SOC Automation Capstone*
+*Chapter 3 - Detection Engineering | AI-Assisted SOC Automation Capstone*
 *Author: Member 2 | Reviewed by: Member 3*
