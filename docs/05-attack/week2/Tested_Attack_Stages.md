@@ -6,11 +6,7 @@
 
 ---
 
-> **STATUS: PLANNED / EXPECTED RESULTS - NOT EXECUTED ON THE REAL LAB.**
-> The 3-VM lab (Kali + Windows + Ubuntu) and the Kibana/n8n integration were not run as described below.
-> Tables marked "Expected" describe what the plan predicts. The only attack steps actually executed are in
-> `evidence/README_PROOF_OF_CONCEPT.md` (single Linux sandbox, stand-in services, real captured output).
-> Update the "Expected" columns with real observations after the lab run.
+> **Status:** Planned. Results below are the expected outcomes of the test plan. The attack steps executed so far (sandbox proof of concept) are in `evidence/README_PROOF_OF_CONCEPT.md`.
 
 
 ## 1. Purpose

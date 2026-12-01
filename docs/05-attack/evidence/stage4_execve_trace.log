@@ -1,0 +1,5 @@
+403   01:08:02.940890 execve("/tmp/Temp/dropper.sh", ["/tmp/Temp/dropper.sh"], 0x7fff7ba53960 /* 26 vars */) = 0
+404   01:08:02.943433 execve("/usr/bin/whoami", ["whoami"], 0x556684350ae0 /* 28 vars */) = 0
+404   01:08:02.944630 +++ exited with 0 +++
+403   01:08:02.944672 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=404, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+403   01:08:02.944796 +++ exited with 0 +++
