@@ -1,84 +1,107 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "SOC Alert Webhook Payload",
-  "description": "Flat JSON payload sent from Kibana (via Webhook Connector) to n8n on every alert. Agreed between Member 2 (Detection Engineer) and Member 3 (SOAR Engineer) in Week 3.",
-  "version": "1.0",
+  "title": "SOC Alert Webhook Payload (Live Kibana -> n8n)",
+  "description": "Flat JSON payload sent from Kibana Security Rules (via the 'SOAR Webhook - n8n' connector) to n8n /webhook/siem-alert. Aligned with docs/02-detection/rules-live/soc-rules-live-sanitized.ndjson and docs/03-soar-n8n/workflows/SOAR_Main_Router_v3-final.json.",
+  "version": "2.0",
   "agreed_by": ["Member 2 - Detection Engineer", "Member 3 - SOAR Engineer"],
-  "date": "2026-11-18",
+  "date": "2026-11-28",
   "type": "object",
   "required": ["rule_name", "severity", "host", "timestamp", "alert_id"],
   "properties": {
     "rule_name": {
       "type": "string",
-      "description": "The Kibana rule name. Used by Member 3's Switch node for routing.",
+      "description": "Kibana rule name ({{rule.name}}). Used by n8n Normalize and Classify for keyword fallback routing.",
       "examples": [
         "[SOC] Brute Force - Windows Failed Logon",
         "[SOC] Phishing - Office Spawning Shell",
-        "[SOC] Malware - Execution from Temp or AppData",
-        "[SOC] Exfiltration - Large Outbound Transfer"
+        "[SOC] Malware - Execution from Temp",
+        "[SOC] Exfiltration - Shell Outbound Connection"
       ]
     },
     "severity": {
       "type": "string",
       "enum": ["low", "medium", "high", "critical"],
-      "description": "Severity set in the Kibana rule definition. Authoritative for ticket severity — AI advisory severity does not override this."
+      "description": "Kibana rule severity ({{context.rule.severity}}). Acts as the authoritative severity floor in SOAR; AI output cannot lower it."
     },
     "host": {
       "type": "string",
-      "description": "Hostname of the affected machine (maps to host.name in ELK).",
-      "examples": ["WIN10-01", "ubuntu-dvwa"]
+      "description": "Affected host name ({{context.alerts.0.host.name}}). For threshold rules (Brute Force), host.name MUST be included in threshold.field so Kibana preserves it in context.alerts.0."
     },
     "user": {
       "type": "string",
-      "description": "Username involved in the alert, if available. May be empty string for network-only events.",
-      "examples": ["Administrator", "testuser", ""]
+      "description": "Username from the event ({{context.alerts.0.user.name}}), if present."
     },
     "source_ip": {
       "type": "string",
-      "description": "Attacker or source IP address. For Event ID 4625, may come from winlog.event_data.IpAddress instead of source.ip.",
-      "examples": ["192.168.1.105", "185.220.101.1", ""]
+      "description": "Source IP address ({{context.alerts.0.source.ip}}). Note: n8n normalizer also checks winlog.event_data.IpAddress."
     },
     "destination_ip": {
       "type": "string",
-      "description": "Destination IP, primarily used for Exfiltration rule. Empty for host-based rules.",
-      "examples": ["185.220.101.1", ""]
+      "description": "Destination IP address ({{context.alerts.0.destination.ip}}). Populated on network rules such as Exfiltration (Sysmon Event 3)."
     },
     "process_name": {
       "type": "string",
-      "description": "Name of the suspicious process. Used as the file hash lookup key by Member 3's enrichment step.",
-      "examples": ["powershell.exe", "payload.exe", ""]
+      "description": "Process image name ({{context.alerts.0.process.name}}), e.g., powershell.exe, updater.exe, curl.exe."
+    },
+    "file.path": {
+      "type": "string",
+      "description": "Full executable path ({{context.alerts.0.process.executable}}). Included on Sysmon process/network rules (Phishing, Malware, Exfiltration)."
+    },
+    "file.hash": {
+      "type": "string",
+      "description": "SHA-256 hash ({{context.alerts.0.process.hash.sha256}}). Included on Sysmon rules and consumed directly by VirusTotal enrichment in n8n."
+    },
+    "event_code": {
+      "type": "string",
+      "description": "Event ID ({{context.alerts.0.event.code}}), e.g., 1 (Sysmon Process Create), 3 (Sysmon Network Connect), 4625 (Windows Failed Logon)."
     },
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "ISO 8601 timestamp of the alert from ELK (@timestamp field).",
-      "examples": ["2026-11-27T21:15:00.000Z"]
+      "description": "Event timestamp ({{context.alerts.0.@timestamp}}) in ISO 8601 format."
     },
     "alert_id": {
       "type": "string",
-      "description": "Unique Kibana alert UUID (kibana.alert.uuid). Used as the ticket reference ID in n8n.",
-      "examples": ["a3f2c1d0-8b4e-11ef-9a2c-000d3a4b7f21"]
+      "description": "Unique Kibana alert UUID ({{alert.uuid}}). Stored as the ticket key in the n8n Data Table 'SOC Tickets'."
     }
+  },
+  "kibana_connector": {
+    "name": "SOAR Webhook - n8n",
+    "method": "POST",
+    "url": "http://host.docker.internal:5678/webhook/siem-alert",
+    "headers": {
+      "Content-Type": "application/json",
+      "X-SOAR-Token": "REDACTED-SET-YOUR-OWN-TOKEN"
+    },
+    "frequency": {
+      "summary": false,
+      "notifyWhen": "onActiveAlert",
+      "throttle": null
+    },
+    "action_body_template_sysmon_rules": {
+      "rule_name": "{{rule.name}}",
+      "severity": "{{context.rule.severity}}",
+      "host": "{{context.alerts.0.host.name}}",
+      "user": "{{context.alerts.0.user.name}}",
+      "source_ip": "{{context.alerts.0.source.ip}}",
+      "destination_ip": "{{context.alerts.0.destination.ip}}",
+      "process_name": "{{context.alerts.0.process.name}}",
+      "file.path": "{{context.alerts.0.process.executable}}",
+      "file.hash": "{{context.alerts.0.process.hash.sha256}}",
+      "event_code": "{{context.alerts.0.event.code}}",
+      "timestamp": "{{context.alerts.0.@timestamp}}",
+      "alert_id": "{{alert.uuid}}"
+    }
+  },
+  "live_rule_id_mapping_for_soar": {
+    "20f52cbd-6d46-4f8d-b2bd-434db6b95ed1": "brute_force",
+    "52c155ec-e420-4fc9-8768-ec62f520542f": "phishing",
+    "156151f6-63cd-48af-aae8-513deae050c1": "malware",
+    "dae01d91-f737-4bf2-ab8d-fe9374efc08e": "data_exfiltration"
   },
   "notes": {
-    "authentication": "The Webhook Connector must include the header X-SOAR-Token with the shared secret. Member 3 stores this in n8n Credentials only — never in the repo.",
-    "empty_fields": "Fields that are unavailable for a given rule (e.g. destination_ip for a process-based rule) MUST be sent as empty string, not omitted, to avoid null-pointer errors in the SOAR normalizer.",
-    "rule_id_mapping": {
-      "soc-brute-force-4625-v1": "brute_force",
-      "soc-phishing-office-shell-v1": "phishing",
-      "soc-malware-temp-appdata-v1": "malware",
-      "soc-exfiltration-large-outbound-v1": "data_exfiltration"
-    }
-  },
-  "example_payload": {
-    "rule_name": "[SOC] Brute Force - Windows Failed Logon",
-    "severity": "medium",
-    "host": "WIN10-01",
-    "user": "Administrator",
-    "source_ip": "192.168.1.105",
-    "destination_ip": "",
-    "process_name": "",
-    "timestamp": "2026-11-27T21:15:00.000Z",
-    "alert_id": "a3f2c1d0-8b4e-11ef-9a2c-000d3a4b7f21"
+    "authentication": "Connector sends X-SOAR-Token and Content-Type: application/json. Secrets live only in Kibana Connector config and n8n Credentials.",
+    "dotted_keys": "n8n's Normalize and Classify node checks flat dotted keys (file.path, file.hash) first before nested paths.",
+    "brute_force_rule_note": "The live Brute Force rule sends the 9 base fields (without file.path, file.hash, event_code) and preserves host by grouping on ['source.ip', 'host.name']."
   }
 }

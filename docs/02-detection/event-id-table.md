@@ -1,8 +1,10 @@
 # Event ID Table & MITRE ATT&CK Mapping
 
 **Author:** Member 2 — Detection Engineer
-**Week:** 1
+**Week:** 1 (updated Week 4 with live rule & KB alignment)
 **Project:** AI-Assisted SOC Automation Capstone
+
+> For the AI Knowledge Base MITRE reference used by Open WebUI, see `docs/04-ai-engineer/week3-4/knowledge-base/03-mitre-attack-mapping.md`.
 
 ---
 

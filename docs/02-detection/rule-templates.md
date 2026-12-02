@@ -1,10 +1,12 @@
-# Detection Rule Templates
+# Detection Rule Templates (Week 1 Design Baseline)
 
 **Author:** Member 2 — Detection Engineer
-**Week:** 1
+**Week:** 1 (Initial Design)
 **Project:** AI-Assisted SOC Automation Capstone
 
-> These are the rule settings to enter in Kibana:
+> **Note (Live Lab Sync):** These templates were the Week 1 planning baseline. During live implementation in Kibana 9.5.6, Rules 3 and 4 and the webhook Mustache variables were adapted to match the real Windows/Sysmon field schema and single-host lab behavior. See [`rules-live/soc-rules-live-sanitized.ndjson`](rules-live/soc-rules-live-sanitized.ndjson) and [`chapter-3-detection-engineering.md`](chapter-3-detection-engineering.md) for the exact production rules that ran end-to-end.
+
+> These are the initial rule settings planned for Kibana:
 > **Security → Rules → Create new rule**
 
 ---
