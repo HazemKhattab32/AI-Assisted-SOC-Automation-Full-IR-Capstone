@@ -53,4 +53,4 @@ No real secrets are stored in this repository. Tokens, passwords and the Slack w
 
 - The local models are small and make factual mistakes; all AI output is a draft for a human.
 - All four tested models followed a prompt-injection instruction, so severity is never decided by the model alone.
-- Human validation of AI accuracy is still pending.
+- The claim-level AI accuracy check (227 claims) was AI-assisted. An independent human spot-check is still pending.

@@ -73,7 +73,7 @@ Models run locally, cloud disabled, offline operation verified, test data synthe
 ## 5.11 Limitations
 - Small local models make factual errors; analyst review is mandatory.
 - Synthetic data for the accuracy review, one run per task, small test sets (differences of a few points are not significant).
-- Human validation by Member 1 is pending.
+- The claim-level validation (227 claims: `llama3.2` 76%, `llama3` 91% on its two tasks) was AI-assisted, not independent. A human spot-check of a 30-claim sample is still pending.
 - Report prompt tested on four alerts, one run each; the report prompt is used manually in Open WebUI and is not an n8n node yet.
 - `llama3` was not compared with `mistral` for long reports.
 
@@ -82,4 +82,4 @@ Models run locally, cloud disabled, offline operation verified, test data synthe
 2. Do in code what code can do (counts, MITRE cleanup, severity floor); let the model write text.
 3. Treat all alert text as untrusted input and never let the model's severity alone route or close an alert.
 4. Keep the human in the loop for every disruptive action.
-5. Next: finish the human validation, add the report prompt to the workflow after the Slack and ticket steps, and re-run the benchmark with a larger model if hardware allows.
+5. Next: complete the human spot-check of the claim validation, add the report prompt to the workflow after the Slack and ticket steps, and re-run the benchmark with a larger model if hardware allows.

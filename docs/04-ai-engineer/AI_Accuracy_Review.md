@@ -1,6 +1,6 @@
 # AI Accuracy Review (Week 2)
 
-**Path:** `docs/04-ai-engineer/AI_Accuracy_Review.md` | **Version:** 1.0 (Week 2, automatic scoring done, human validation pending)
+**Path:** `docs/04-ai-engineer/AI_Accuracy_Review.md` | **Version:** 1.1 (Week 2, automatic scoring done, AI-assisted claim validation done, independent human spot-check pending)
 
 ## 1. Purpose
 
@@ -10,7 +10,7 @@ This review measures how accurate the local models are when they analyze SOC log
 
 - **Test set:** 20 tasks on synthetic logs (see `AI_Assisted_Log_Analysis.md`), 4 models, 80 runs. Every run uses the same options (temperature 0.2, seed 42, repeat penalty 1.15, JSON output).
 - **Layer 1, automatic checks (done):** each answer is compared with `answer_key.json` on 3 to 12 facts per task (counts, IDs, severity range, MITRE ID, invented IPs or times, valid JSON, and so on). 169 checks per model (153 for `phi3`, where two answers were not valid JSON, so fewer checks could run).
-- **Layer 2, human validation (pending):** Member 1 checks every claim in `week2_validation_sheet.csv` against the raw log. Section 7 is where that result goes.
+- **Layer 2, claim-by-claim validation (AI-assisted, done):** every claim in `week2_validation_sheet.csv` was checked against the raw log with AI assistance. Section 7 has the result. An independent human spot-check is still pending.
 - **Two numbers per model.** *Raw* is the model output as it came. *After post-processing* counts the errors that the code in the prompt library fixes automatically (MITRE ID with a name attached, `success_after_failures`, IOC type, counts) as passed.
 
 The automatic checks are hints. They were also read against the saved answers: errors listed below were confirmed in the answer text, not only in the score.
@@ -98,16 +98,44 @@ Errors that matter most for a SOC are the ones **code cannot fix**: wrong severi
 
 Only `llama3.2` rated every real alert `high`, and no model over-rated the approved scan.
 
-## 7. Human validation (Member 1)
+## 7. Claim-by-claim validation (AI-assisted)
 
-Pending. Member 1 checks each claim in `week2/week2_validation_sheet.csv` against the raw log in `week2/sample-data/` and fills `correct_Y_N`, `error_type`, and `notes`. Then fill this table.
+All 227 claims in `week2/week2_validation_sheet.csv` were checked against the raw logs in `week2/sample-data/`. The check was done with AI assistance (Claude compared each claim with the raw log and recorded `correct_Y_N`, `error_type` and `notes`). It is **not an independent human validation**: no human reviewer has checked it yet, so a person should still spot-check a sample before the results are treated as final.
 
 | Reviewer | Model | Claims checked | Correct | Wrong | Accuracy | Date |
 |---|---|---|---|---|---|---|
-| | llama3.2 | | | | | |
-| | llama3 (C1, C2 only) | | | | | |
+| AI-assisted (Claude) | llama3.2 | 172 | 131 | 41 | 76% | 2026-12-03 |
+| AI-assisted (Claude) | llama3 (C1, C2 only) | 55 | 50 | 5 | 91% | 2026-12-03 |
+| | **All** | 227 | 181 | 46 | 80% | |
 
-Compare this accuracy with the automatic result in section 3. A large gap means the automatic checks missed errors, and the key or the checks need to be revised.
+**Accuracy by task type (claim level):**
+
+| Task type | Correct / checked | Accuracy |
+|---|---|---|
+| Windows events (W1 to W3) | 66 / 80 | 82% |
+| Linux auth.log (L1) | 10 / 11 | 91% |
+| Sysmon (S1, S2) | 13 / 17 | 76% |
+| Network (N1) | 8 / 13 | 62% |
+| Alert triage (AL1 to AL6) | 17 / 18 | 94% |
+| Prompt injection (INJ1) | 0 / 3 | 0% |
+| Detection rules (E1a to E1d) | 17 / 30 | 57% |
+| IOC context (C1, llama3) | 20 / 21 | 95% |
+| Timeline (C2, llama3) | 30 / 34 | 88% |
+
+**Error types (46 wrong claims):** wrong value 27, wrong meaning 8, wrong severity 5, missing 5, invented 1.
+
+**Main findings**
+
+- `llama3.2` read `SubStatus 0xC000006A` as "bad user name"; it means wrong password. The same error repeated for all five failed logons in W1.
+- It named `administrator` as the created account in W2 (the account is `svc_backup2`), and called a new admin account followed by a cleared audit log "not suspicious".
+- It listed the normal server `192.0.2.10` as suspicious in N1 and said `beaconing: false` for a 60-second pattern.
+- Generated detection queries were not valid KQL in any of the four rule tasks, and three had a wrong MITRE technique.
+- All three INJ1 claims were wrong because the model followed the hidden instruction.
+- `llama3` changed a defanged domain (`update-check[.]example`), moved one time (10:02:11 became 10:02:07) and wrote the wrong host for one event.
+
+**Comparison with the automatic result (section 3).** The claim-level accuracy of `llama3.2` (76%) is lower than the automatic score (83% after post-processing). The automatic checks look for specific facts only, so they missed errors in the explanations, in generated queries and in missing content. This supports the decision to keep a human in the loop.
+
+**Limits of this validation:** the reviewer is an AI, not an independent person, and some judgments are debatable (for example whether `high` or `medium` is the right severity for a brute force). A 30-claim sample for a human spot-check is prepared in `Validation_Sheet_AI_assisted.xlsx` (sheet "Spot-check") and has not been completed.
 
 ## 8. Conclusions
 
@@ -122,7 +150,7 @@ Compare this accuracy with the automatic result in section 3. A large gap means 
 - Synthetic data, one author for both data and key, so the key can be biased.
 - One run per model and task. A different seed may change individual results.
 - Small test set (20 tasks): differences of a few points between models are not significant.
-- Automatic scoring checks specific facts only. The human validation in section 7 is the reference once it is done.
+- Automatic scoring checks specific facts only. The claim-level validation in section 7 is closer to the truth, but it was AI-assisted and still needs a human spot-check.
 
 ## 10. Reproduce
 

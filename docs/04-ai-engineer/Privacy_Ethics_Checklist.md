@@ -58,7 +58,7 @@ See `AI_Lab_Setup_Guide.md` for the setup.
 | [x] | Known weakness documented: small models get facts wrong | In the benchmark, all four models explained Event ID 4625 incorrectly. See `Local_Model_Benchmark.md` |
 | [x] | Reference table is given inside prompts instead of trusting model memory | `SOC_Prompt_Library.md` section 3 |
 | [x] | Model must not claim an IOC is malicious or name a malware family | Prompt C1. The model has no internet and no threat intelligence |
-| [ ] | Model outputs are checked against the raw logs by a person | Week 2: Member 1 validates, and Member 4 writes the AI Accuracy Review |
+| [~] | Model outputs are checked against the raw logs | All 227 claims were checked against the raw logs with AI assistance (see `AI_Accuracy_Review.md`, section 7). An independent human spot-check is still pending |
 | [ ] | Every AI-assisted part of the final report is labelled as AI-assisted | Week 4 |
 
 ### E. Security of the AI component itself

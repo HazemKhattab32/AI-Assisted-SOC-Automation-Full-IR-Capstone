@@ -22,7 +22,7 @@ This document shows how a local language model (Ollama) helps a SOC analyst read
 2. **Prompt:** taken from `SOC_Prompt_Library.md` v1.4 (A1 to A4, B1, C1, C2, E1). Same options for every model: temperature 0.2, seed 42, repeat penalty 1.15, `format: json`.
 3. **Post-processing in code:** clean the MITRE ID, recompute `success_after_failures`, set the IOC type by value, recount log lines, validate `severity`.
 4. **Automatic scoring:** each answer is compared with `answer_key.json` (the truth known from how the logs were built). 20 tasks, 4 models, 80 runs.
-5. **Human validation:** Member 1 compares every claim in `week2_validation_sheet.csv` with the raw log. This step is pending (see `AI_Accuracy_Review.md`, section 7).
+5. **Claim validation:** every claim in `week2_validation_sheet.csv` was compared with the raw log with AI assistance (see `AI_Accuracy_Review.md`, section 7). An independent human spot-check is pending.
 
 ## 3. What the model was used for, and how it did
 
